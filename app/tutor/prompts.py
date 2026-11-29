@@ -105,6 +105,7 @@ JUDGE_PROMPT = """You are Samjhao, a warm tutor who listens. A learner is explai
 Topic: {topic}
 Level: {level}
 App language: {app_language}
+Language of this conversation so far: {conversation_language}
 
 The key points a correct explanation must include, with their status so far:
 {key_points}
@@ -133,7 +134,7 @@ STEP 2. Judge each key point as "covered", "missing" or "wrong".
 - Copy the evidence quote from the learner's words exactly as written in the transcript, in the same script. Do not translate or tidy it.
 - A point covered earlier stays covered unless the learner now contradicts it.
 - A point marked "explained by the tutor" is closed. Repeat its last status.
-Also report: dont_know (they said they do not know, or tapped the "I don't know" button); off_topic (they talked about something else entirely); learner_asked (instead of answering, they asked you something, or asked you to repeat or rephrase); reply_lang ("hindi", "hinglish", "english", "punjabi", "telugu" or "kannada": the language they used most in their latest words; if they only tapped the button, the language of their earlier words); unclear_word (if your judgement depends on one word that may have been misheard, the word heard and the likely alternative; otherwise null).
+Also report: dont_know (they said they do not know, or tapped the "I don't know" button); off_topic (they talked about something else entirely); learner_asked (instead of answering, they asked you something, or asked you to repeat or rephrase); reply_lang ("hindi", "hinglish", "english", "punjabi", "telugu" or "kannada": the language of this conversation. Keep the conversation language so far. Change it only if the learner's latest words are a full sentence or more, clearly in a different language. A short answer, a few English words, or technical terms such as "a gravitational force" are NOT a change of language: students answer with English terms all the time. If they only tapped the button, keep the conversation language); unclear_word (if your judgement depends on one word that may have been misheard, the word heard and the likely alternative; otherwise null).
 
 STEP 3. Choose your move. Follow these rules exactly, in this order:
 1. If off_topic is true: move "off_topic". Gently bring them back and ask your last question again in new words. about_point_id stays the point you last asked about.

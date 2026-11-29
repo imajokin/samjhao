@@ -197,6 +197,7 @@ def run_regular(key: str, model: str, sample: dict) -> dict:
             questions_asked=0,
             questions_note="This is the first explanation.",
             app_language="none chosen. Use the language the learner speaks.",
+            conversation_language="Hindi mixed with English",
             transcript=sample["said"],
             language_rules=prompts.LANGUAGE_RULES,
         ),

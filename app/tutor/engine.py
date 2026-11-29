@@ -33,6 +33,7 @@ MIN_FIRST_EXPLANATION_WORDS = 5
 MAX_HINTS = 2  # hints per key point before the app explains it
 MAX_QUESTIONS = 3  # points we ask about in one session, so it never drags on
 HISTORY_FOR_START = 8  # earlier lines shown to the model while the topic is settled
+MIN_WORDS_TO_SWITCH_LANGUAGE = 6
 MAX_WORD_CHECKS = 2  # times per session we may ask "did you say X or Y?"
 MAX_CLARIFIES = 2  # times per point the learner may ask us something for free
 GAVE_UP = "(the learner tapped the button: I don't know)"
@@ -173,7 +174,12 @@ class Tutor:
 
         session.history.append(("learner", transcript))
         judgement = self.judge.judge_turn(session, transcript)
-        if not session.preferred_lang:
+        # The conversation keeps its language. It changes only when the learner
+        # says a full sentence in another one; a short answer such as
+        # "a gravitational force" must not turn a Hindi session into English.
+        said_enough = word_count(transcript) >= MIN_WORDS_TO_SWITCH_LANGUAGE
+        first_explanation = session.phase == "explain"
+        if not session.preferred_lang and not gave_up and (said_enough or first_explanation):
             session.lang = judgement.reply_lang or session.lang
         asked = session.point(session.current_id)
 

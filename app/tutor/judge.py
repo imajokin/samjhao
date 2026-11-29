@@ -86,6 +86,7 @@ class LLMJudge:
             questions_asked=session.questions_asked,
             questions_note=_questions_note(session),
             app_language=_app_language_note(session.preferred_lang),
+            conversation_language=PROMPT_NAMES.get(session.lang, "Hindi mixed with English"),
             transcript=transcript,
             language_rules=prompts.LANGUAGE_RULES,
         )

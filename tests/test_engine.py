@@ -509,6 +509,25 @@ class StartingATopic(unittest.TestCase):
         after = tutor.turn(session, LONG)
         self.assertEqual(after["lang"], "punjabi")
 
+    def test_a_short_english_answer_does_not_change_the_language(self):
+        first = ask((1, 2), 3, "चाँद कहाँ जाता है?")
+        first.reply_lang = "hinglish"
+        short = verdict(covered=(1, 2, 3), move="done", reply="Yes, you got it.", reply_lang="english")
+        tutor, session = started([first, short])
+        tutor.turn(session, "chand ki roshni sooraj se aati hai aur aadha hissa roshan rehta hai")
+        self.assertEqual(session.lang, "hinglish")
+        reply = tutor.turn(session, "Around the Earth?")
+        self.assertEqual(reply["lang"], "hinglish")  # recap and labels stay in Hindi
+
+    def test_a_full_sentence_in_another_language_does_change_it(self):
+        first = ask((1, 2), 3, "चाँद कहाँ जाता है?")
+        first.reply_lang = "hinglish"
+        long_english = verdict(covered=(1, 2, 3), move="done", reply="Yes.", reply_lang="english")
+        tutor, session = started([first, long_english])
+        tutor.turn(session, "chand ki roshni sooraj se aati hai aur aadha hissa roshan rehta hai")
+        reply = tutor.turn(session, "I think the moon keeps going around the Earth every month")
+        self.assertEqual(reply["lang"], "english")
+
     def test_class_from_the_home_screen_is_passed_on(self):
         judge = FakeJudge()
         Tutor(judge).start(new_session(), "Why the moon has phases", "Class 9")

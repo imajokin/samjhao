@@ -1,5 +1,7 @@
 # Samjhao: handover for Claude Code
 
+> **Note for readers:** this is the original brief, written on 27 Nov 2026 before the build started. The product changed while it was built (for example: at most three questions, two hints, five languages, a full explanation with a diagram). `DECISIONS.md` records each change and the reason. `README.md` describes what was built.
+
 **Project:** Samjhao, a voice tutor that listens
 **Owner:** Shubham Singh (solo entry, Builder #1621)
 **Event:** Build for Bharat (India Runs on Voice), a Scaler × Wispr Flow hackathon, Round 2
@@ -784,13 +786,13 @@ What Samjhao is; how to run it (`docker compose up`, then open `http://localhost
 ## 13. How to work with Shubham
 
 - **Ask before committing to any technology.** Use the questions in section 4.2, in small batches, with your recommendation and the reason.
-- **Explain in plain, simple language first, then build up to the technical detail.** He leads a mentoring and customer-success team. Do not assume he reads code fluently.
+- **Explain in plain, simple language first, then build up to the technical detail.**
 - He will often **dictate** his messages using Wispr Flow, so they may read like speech and a word may be misheard. If a sentence does not make sense, ask what he meant instead of guessing.
 - **Ask before** signing up for or choosing any paid service, and before anything that costs money.
 - Do not hand him checks you can run yourself. Run the test, settle it, and report the result.
 - When something cannot be done or is uncertain, say so plainly and give the next step.
 - Never deliver documents to him as HTML files. Use PDF.
-- He works solo on this, around a full-time job. Keep his own tasks short and clearly listed.
+- He works solo on this. Keep his own tasks short and clearly listed.
 
 ### 13.1 Guardrails
 
@@ -818,6 +820,3 @@ What Samjhao is; how to run it (`docker compose up`, then open `http://localhost
 8. Find three to five learners for Sunday.
 9. Find a friend to do the fresh-download test on Monday.
 10. Record the demo video and upload it to YouTube.
-11. Wispr Flow verification: the dashboard showed "Not detected yet". This is not needed for Round 2, but it affects Round 1 prize eligibility. Use the "Update Wispr email" option if the Wispr sign-up used a different email.
-
-The starter prompt for Claude Code is in a separate file, `STARTER_PROMPT.md`.

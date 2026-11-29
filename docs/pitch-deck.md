@@ -17,7 +17,7 @@ Shubham Singh · Builder #1621 · solo entry
 - **Solution.** The student explains a topic aloud in their own language. Samjhao finds the part that is wrong or missing and asks about it. It gives hints, not answers.
 - **Who.** About 8.5 crore students in Classes 8 to 12 in India, most of whom think in their home language and study from English textbooks.
 - **Today.** A working prototype, live on a public link, in five languages: Hindi, English, Punjabi, Telugu and Kannada.
-- **Cost.** About $0.05 of language-model use and about ₹4 to ₹5 of speech per session, measured on real sessions.
+- **Cost.** About $0.10 to $0.20 of language-model use and about ₹4 to ₹5 of speech per session, measured on real sessions.
 
 ## The problem
 
@@ -78,11 +78,12 @@ Figures as reported in an analysis of UDISE+ 2024-25 data (educationforallinindi
 
 **One full flow, end to end, by voice, on a public link.**
 
-- A student can complete a whole session by speaking, on a phone, in five languages.
+- A whole session can be completed by speaking, on a phone. It was used on an iPhone and an Android phone.
+- Four people have tried it so far: one each in Punjabi, Telugu, English and Hindi.
 - The app starts with one command (`docker compose up`) and shows a clear "keys are not set" screen when no keys are present.
 - Judging was tested against explanations with a known mistake in each. The model we chose caught the mistake in 14 of 14 runs and approved a fully correct explanation in 2 of 2.
-- We tested four models before choosing. The cheapest one accepted "the sun goes around the Earth" in 7 of 8 runs, so we rejected it.
-- 82 automated checks cover the rules of the conversation, and they run without any keys.
+- We compared several models before choosing. A cheaper one accepted "the sun goes around the Earth" in 7 of 8 runs, so we rejected it.
+- 82 automated checks (the rules of the conversation, the server, and the no-keys start) run without any keys.
 - No login. Nothing a student says is saved.
 
 ## What it depends on
@@ -93,7 +94,7 @@ Figures as reported in an analysis of UDISE+ 2024-25 data (educationforallinindi
 | OpenRouter, with Claude Sonnet 5.5 | Judging the explanation and writing each reply | The model is one setting. OpenRouter lets us change it without changing code. |
 | One small server (Docker) | Running the app | Any host that runs a container. No database to move. |
 
-- **Measured cost per session:** about $0.05 for the language model, and about ₹4 to ₹5 for speech (roughly two minutes of listening and 900 to 1,400 characters spoken).
+- **Measured cost per session:** about $0.10 to $0.20 for the language model (two long sessions of 7 and 9 turns cost $0.19 and $0.17), and about ₹4 to ₹5 for speech (roughly two minutes of listening and 900 to 1,400 characters spoken).
 - **Limits already in place:** a daily cap on paid model calls, a daily request cap, a per-visitor limit, and a spending limit on the model key.
 
 ## Risks, stated honestly
@@ -102,10 +103,10 @@ Figures as reported in an analysis of UDISE+ 2024-25 data (educationforallinindi
   - It always shows the student what it heard, with a button to say it again.
   - A doubtful word is checked first: "did you say X or Y?"
   - Credit is given only when the student's own words support it.
-  - We test every change against explanations with known mistakes.
-- **Replies take time.** A reply comes about 5 to 13 seconds after the student stops speaking. The screen says what Samjhao is doing while they wait.
+  - We keep a set of explanations with known mistakes and re-run the judge on them when its instructions change.
+- **Replies take time.** A reply usually comes 10 to 15 seconds after the student stops speaking, and at times takes up to 20. The screen says what Samjhao is doing while they wait.
 - **Diagrams are drawn by the model** and can be imperfect. Each one carries a note saying so.
-- **Three of the five languages** (Punjabi, Telugu, Kannada) have screen text written with AI help and still being checked by native speakers.
+- **Three of the five languages need work.** Our Punjabi and Telugu testers said the explanations read too much like a translation. Making them sound natural is the next fix. Kannada has not yet been checked by a native speaker.
 
 ## Launch plan
 

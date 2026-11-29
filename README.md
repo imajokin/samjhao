@@ -2,10 +2,11 @@
 
 "Samjhao" is Hindi for "explain it to me". It is a voice tutor that listens.
 
-Most learning apps talk and the student listens. Samjhao does the opposite. The learner picks a class, says a topic and explains it aloud. Samjhao finds the part that was wrong or skipped and asks one short question about it. It does not give the answer.
+Most learning apps talk and the student listens. Samjhao does the opposite. The learner picks a class, says a topic and explains it aloud. Samjhao finds the part that was wrong or skipped and asks about it, in at most three short questions. It gives hints before answers.
 
 - If the learner is stuck, they get a gentle hint, then a stronger one, each with a nudge to try once more. Only after both hints does Samjhao explain that point and move on.
-- At the end, a summary shows which points the learner explained on their own and which needed help.
+- The session ends with the full explanation and a simple diagram. The learner can jump to it at any time.
+- A summary shows which points the learner explained on their own and which needed help.
 - It works in Hindi, English, Punjabi, Telugu and Kannada, and when any of them is mixed with English.
 
 Built for Build for Bharat (India Runs on Voice), Round 2, between 27 and 30 November 2026.
@@ -14,6 +15,7 @@ Built for Build for Bharat (India Runs on Voice), Round 2, between 27 and 30 Nov
 
 - Live demo: https://samjhao.14061406.xyz (open it in Chrome on a phone or laptop and allow the microphone)
 - Video (under 3 minutes): https://youtu.be/lLmkP5Le6P8
+- Pitch deck: `docs/Samjhao-pitch-deck.pdf`
 
 The tutor needs two paid keys, so the live demo and the video are where you can see it working.
 
@@ -69,7 +71,7 @@ The tests use a fake judge and need no keys.
 ## Known limits
 
 - The tutor can judge wrongly: it may mishear a learner or misread an explanation. It always shows what it heard, and a "heard it wrong? say it again" button undoes the last answer.
-- The Punjabi, Telugu and Kannada fixed phrases were written with AI help and are being checked by native speakers.
+- The Punjabi, Telugu and Kannada text was written with AI help. A Punjabi speaker and a Telugu speaker tried it and said the explanations read too much like a translation. Making them sound natural is the next thing to fix. Kannada has not yet been checked by a native speaker.
 - Replies take a few seconds, because speech and judging are done by outside services.
 
-See `HANDOVER.md` for the original plan and `DECISIONS.md` for what was decided since, with reasons.
+`HANDOVER.md` is the original brief, written before the build. The product changed while it was built; `DECISIONS.md` records each change and the reason.

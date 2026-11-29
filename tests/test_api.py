@@ -195,9 +195,11 @@ class Safeguards(unittest.TestCase):
         session = store.create()
         session.history.append(("learner", "my words"))
         session.topic_text = session.first_words = "my topic"
+        session.held_words = "an answer waiting for a word check"
         store.remember(session)
         store.forget_words(session)
         self.assertEqual((session.history, session.topic_text, session.first_words), ([], "", ""))
+        self.assertEqual(session.held_words, "")
         session.history.append(("learner", "later"))
         store.rewind(session)  # nothing kept to go back to
         self.assertEqual(session.history, [("learner", "later")])

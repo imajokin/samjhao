@@ -51,6 +51,7 @@ class SessionStore:
             session.notes.clear()
             session.first_words = ""
             session.topic_text = ""
+            session.held_words = ""
             self._before.pop(session.id, None)
 
     def create(self, voice: str = "male") -> Session:

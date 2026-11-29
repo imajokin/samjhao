@@ -79,7 +79,7 @@ Figures as reported in an analysis of UDISE+ 2024-25 data (educationforallinindi
 **One full flow, end to end, by voice, on a public link.**
 
 - A whole session can be completed by speaking, on a phone. It was used on an iPhone and an Android phone.
-- Four people have tried it so far: one each in Punjabi, Telugu, English and Hindi.
+- Four people have each completed a full session on their own: one each in Punjabi, Telugu, English and Hindi.
 - The app starts with one command (`docker compose up`) and shows a clear "keys are not set" screen when no keys are present.
 - Judging was tested against explanations with a known mistake in each. The model we chose caught the mistake in 14 of 14 runs and approved a fully correct explanation in 2 of 2.
 - We compared several models before choosing. A cheaper one accepted "the sun goes around the Earth" in 7 of 8 runs, so we rejected it.

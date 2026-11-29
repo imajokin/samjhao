@@ -95,6 +95,11 @@ class PartialKeys(unittest.TestCase):
     def test_blank_key_counts_as_not_set(self):
         config = client_with({"OPENROUTER_API_KEY": "   "}).get("/api/config").json()
         self.assertEqual(config["judging"], False)
+        # The placeholders in .env.example are not keys either.
+        config = client_with(
+            {"OPENROUTER_API_KEY": "your-openrouter-key-here", "SARVAM_API_KEY": "your-sarvam-key-here"}
+        ).get("/api/config").json()
+        self.assertEqual((config["judging"], config["speech"]), (False, False))
 
     def test_config_never_returns_a_key(self):
         client = client_with(

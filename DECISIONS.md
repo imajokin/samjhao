@@ -60,6 +60,7 @@ One line per decision, with the date and the reason. Nothing is decided until Sh
 | 30 Nov 2026 | The live copy's cap is raised from 100 to 300 paid model calls a day. | Shubham's decision, so that several visitors can try it on the same day. A spending limit is set on the live key. |
 | 30 Nov 2026 | Four people each completed a full session on their own: one each in Punjabi, Telugu, English and Hindi (Shubham). It was also used on an Android phone, and another person downloaded the repo and started it on their own machine. | Reported by Shubham. Recordings were not kept. The Punjabi and Telugu testers said the explanations read too much like a translation; that is left for the next round. |
 | 30 Nov 2026 | When the summary is shown, an answer that was waiting for a "did you say X or Y?" check is dropped too. | Found in the pre-submission check: it would otherwise stay in memory until the session expired. |
+| 30 Nov 2026 | docker-compose.yml opens a plain port, 8000:8000, and .env.example carries placeholder values for the two keys, which the app treats as "not set". | Matches the wording of the build requirements exactly: a port written in the file, and placeholder values. |
 
 ## Not done in the hackathon window
 

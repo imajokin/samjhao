@@ -34,6 +34,12 @@ def _text(name: str, default: str = "") -> str:
     return value or default
 
 
+def _key(name: str) -> str:
+    """A secret key. The placeholder from .env.example counts as not set."""
+    value = _text(name)
+    return "" if value.startswith("your-") and value.endswith("-here") else value
+
+
 def _number(name: str, default: int) -> int:
     """A setting as a whole number. A bad value gives the default, not a crash."""
     try:
@@ -108,11 +114,11 @@ class Settings:
 
 def load_settings() -> Settings:
     return Settings(
-        openrouter_api_key=_text("OPENROUTER_API_KEY"),
+        openrouter_api_key=_key("OPENROUTER_API_KEY"),
         llm_model=_text("LLM_MODEL", DEFAULT_LLM_MODEL),
         llm_base_url=_text("LLM_BASE_URL", DEFAULT_LLM_BASE_URL),
         llm_thinking=_text("LLM_THINKING", "on").lower() != "off",
-        sarvam_api_key=_text("SARVAM_API_KEY"),
+        sarvam_api_key=_key("SARVAM_API_KEY"),
         sarvam_stt_model=_text("SARVAM_STT_MODEL", DEFAULT_STT_MODEL),
         sarvam_stt_mode=_text("SARVAM_STT_MODE", DEFAULT_STT_MODE),
         sarvam_tts_model=_text("SARVAM_TTS_MODEL", DEFAULT_TTS_MODEL),

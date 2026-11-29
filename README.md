@@ -27,15 +27,13 @@ docker compose up
 
 Then open http://localhost:8000 in Chrome.
 
-If port 8000 is already in use on your machine, pick another one: `PORT=8080 docker compose up`, then open http://localhost:8080.
-
 ## With no keys
 
 The app starts with no keys and no `.env` file. The home screen appears and says clearly that keys are not set, with the mic switched off. The tutor itself does not listen or reply until the keys are added.
 
 ## Add keys
 
-Copy `.env.example` to `.env`, fill in the two keys, and start again:
+Copy `.env.example` to `.env`, replace the two placeholder values with real keys, and start again:
 
 - `OPENROUTER_API_KEY` turns on judging. A language model reached through OpenRouter judges the explanation and writes each reply.
 - `SARVAM_API_KEY` turns on speech in and out, through Sarvam.

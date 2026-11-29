@@ -11,7 +11,7 @@ from dataclasses import dataclass
 # The links shown on the no-keys screen. Reviewers start the app with no .env
 # file, so these must live in the code. They are filled in before submission.
 DEFAULT_LIVE_DEMO_URL = "https://samjhao.14061406.xyz"
-DEFAULT_VIDEO_URL = ""
+DEFAULT_VIDEO_URL = "https://youtu.be/lLmkP5Le6P8"
 
 # The judging model and OpenRouter's address. Shubham switched to Claude
 # Sonnet 5.5 on 27 Nov 2026, after Haiku 5.5 credited a wrong explanation.

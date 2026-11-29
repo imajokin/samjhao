@@ -7,7 +7,7 @@ Shubham Singh · Builder #1621 · solo entry
 
 - Live demo: https://samjhao.14061406.xyz
 - Code: https://github.com/imajokin/samjhao
-- Video: [VIDEO LINK TO BE ADDED]
+- Video: https://youtu.be/lLmkP5Le6P8
 
 ## Summary
 
@@ -82,10 +82,8 @@ Figures as reported in an analysis of UDISE+ 2024-25 data (educationforallinindi
 - The app starts with one command (`docker compose up`) and shows a clear "keys are not set" screen when no keys are present.
 - Judging was tested against explanations with a known mistake in each. The model we chose caught the mistake in 14 of 14 runs and approved a fully correct explanation in 2 of 2.
 - We tested four models before choosing. The cheapest one accepted "the sun goes around the Earth" in 7 of 8 runs, so we rejected it.
-- 80 automated checks cover the rules of the conversation, and they run without any keys.
+- 82 automated checks cover the rules of the conversation, and they run without any keys.
 - No login. Nothing a student says is saved.
-
-[USER TEST RESULTS TO BE ADDED: how many learners finished a session without help]
 
 ## What it depends on
 
@@ -128,6 +126,6 @@ Figures as reported in an analysis of UDISE+ 2024-25 data (educationforallinindi
 - Open it in Chrome on a phone or a laptop and allow the microphone.
 - Pick a class, tap the mic, name a topic and explain it in your own words.
 - Code: https://github.com/imajokin/samjhao
-- Video: [VIDEO LINK TO BE ADDED]
+- Video: https://youtu.be/lLmkP5Le6P8
 
 Built between 27 and 30 November 2026.

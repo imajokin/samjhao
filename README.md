@@ -11,13 +11,12 @@ Most learning apps talk and the student listens. Samjhao does the opposite. The 
 
 Built for Build for Bharat (India Runs on Voice), Round 2, between 27 and 30 November 2026.
 
-## Live demo and video
+## Video and deck
 
-- Live demo: https://samjhao.14061406.xyz (open it in Chrome on a phone or laptop and allow the microphone)
 - Video (under 3 minutes): https://youtu.be/lLmkP5Le6P8
 - Pitch deck: `docs/Samjhao-pitch-deck.pdf`
 
-The tutor needs two paid keys, so the live demo and the video are where you can see it working.
+The tutor needs two paid keys, so the video is where you can see it working.
 
 ## Run it
 

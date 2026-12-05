@@ -36,7 +36,7 @@ SPEECH_CODES = {
 # How the language is described to the language model.
 PROMPT_NAMES = {
     "hindi": "Hindi",
-    "hinglish": "Hindi mixed with English",
+    "hinglish": "Hindi mixed with English (Hindi words in Devanagari, English words in Latin letters)",
     "english": "English",
     "punjabi": "Punjabi",
     "telugu": "Telugu",
@@ -119,6 +119,49 @@ def is_yes(text: str) -> bool:
 
 def is_no(text: str) -> bool:
     return any(word in _NO for word in _words(text))
+
+
+# "Go ahead, ask" and "that's enough", as learners say them when asked
+# whether Samjhao may ask a few more questions.
+_ASK_ON = {
+    "ask", "go", "puchho", "pucho", "poocho", "पूछो", "पूछिए", "पूछ", "ਪੁੱਛੋ", "ਪੁੱਛ",
+    "అడుగు", "అడగండి", "adugu", "ಕೇಳು", "ಕೇಳಿ", "kelu",
+}
+_ENOUGH = {
+    "enough", "skip", "stop", "later", "bas", "rehne", "rehnedo", "baad",
+    "बस", "रहने", "बाद", "ਬੱਸ", "ਰਹਿਣ", "ਬਾਅਦ", "చాలు", "chaalu", "ಸಾಕು", "saaku",
+}
+
+
+# "Show me the explanation": the other answer to "one more question, or the
+# full explanation?". It means no, unless they also say "ask".
+_SHOW = {
+    "explanation", "explain", "dikhao", "dikha", "dikhado", "दिखाओ", "दिखा", "दिखाइए",
+    "show", "ਦਿਖਾਓ", "ਵਿਖਾਓ", "చూపించు", "chupinchu", "ತೋರಿಸು", "torisu",
+}
+
+
+def wants_more(text: str) -> bool:
+    """The learner's answer to "may I ask you two more questions?".
+
+    A no at the start wins ("नहीं, ठीक है"). Otherwise a yes or "ask" wins,
+    so "हाँ पूछो ना" is a yes even though "ना" is also a word for no. Asking
+    to see the explanation ("explanation दिखाओ") is a no. Any other answer
+    counts as a yes: the "show me the full explanation" button
+    is on screen all the while, and the learner can still say no later.
+    """
+    words = _words(text)
+    if not words:
+        return False
+    if words[0] in _NO or words[0] in _ENOUGH:
+        return False
+    if any(word in _ASK_ON for word in words):
+        return True
+    if any(word in _SHOW for word in words):
+        return False
+    if any(word in _YES for word in words):
+        return True
+    return not any(word in _NO or word in _ENOUGH for word in words)
 
 
 def quote_is_from(quote: str, spoken: list[str]) -> bool:

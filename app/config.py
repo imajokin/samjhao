@@ -95,7 +95,7 @@ class Settings:
 
         # The few fixed phrases the page itself shows, in each language.
         page_keys = (
-            "thinking_writing", "thinking_topic", "thinking_question", "thinking_hint",
+            "thinking", "thinking_writing", "thinking_topic", "thinking_question", "thinking_hint",
             "new_topic_button", "rerecord_button", "not_heard", "give_up_button",
             "jump_button", "question_label", "recap_title", "recap_loading",
             "video_soon", "listen_button",
@@ -117,7 +117,10 @@ def load_settings() -> Settings:
         openrouter_api_key=_key("OPENROUTER_API_KEY"),
         llm_model=_text("LLM_MODEL", DEFAULT_LLM_MODEL),
         llm_base_url=_text("LLM_BASE_URL", DEFAULT_LLM_BASE_URL),
-        llm_thinking=_text("LLM_THINKING", "on").lower() != "off",
+        # Off by default since 4 Dec 2026: "off" asks for the lightest thinking
+        # level, which halved the wait per reply in testing. Only "on" gives full
+        # thinking; anything else ("no", "false", a typo) stays on the fast setting.
+        llm_thinking=_text("LLM_THINKING", "off").lower() == "on",
         sarvam_api_key=_key("SARVAM_API_KEY"),
         sarvam_stt_model=_text("SARVAM_STT_MODEL", DEFAULT_STT_MODEL),
         sarvam_stt_mode=_text("SARVAM_STT_MODE", DEFAULT_STT_MODE),

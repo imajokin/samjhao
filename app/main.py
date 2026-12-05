@@ -22,8 +22,9 @@ from app.providers import stt_sarvam, tts_sarvam
 from app.providers.errors import DailyCap, ServiceDown
 from app.providers.llm_openrouter import OpenRouter
 from app.ratelimit import RateLimiter
+from app.recaps import RecapJobs
 from app.sessions import SessionStore
-from app.tutor.engine import Tutor
+from app.tutor.engine import Tutor, spoken_summary
 from app.tutor.judge import LLMJudge
 from app.tutor.strings import say
 
@@ -88,6 +89,13 @@ def create_app(settings: Settings | None = None, judge=None) -> FastAPI:
     sessions = SessionStore(settings.session_ttl_minutes)
     limiter = RateLimiter(settings.rate_limit_per_minute, settings.daily_request_cap)
     tutor = Tutor(judge or LLMJudge(OpenRouter(settings)))
+    recaps = RecapJobs(tutor.judge.write_recap)
+
+    def start_recap_early(session) -> None:
+        """Once the first explanation is judged, the language is known: start
+        writing the full explanation now, so it is ready at the end."""
+        if session.points and session.phase in ("follow_up", "more", "summary"):
+            recaps.start(session)
 
     def visitor_of(request: Request) -> str:
         """Who is calling. Behind a tunnel or proxy every request arrives from
@@ -154,6 +162,7 @@ def create_app(settings: Settings | None = None, judge=None) -> FastAPI:
             )
         except ServiceDown as problem:
             return service_down(problem, session.lang, session.voice)
+        start_recap_early(session)  # they may have explained along with the topic
         return {"session_id": session.id, "points_total": len(session.points), **reply}
 
     @app.post("/api/session/{session_id}/turn")
@@ -181,6 +190,7 @@ def create_app(settings: Settings | None = None, judge=None) -> FastAPI:
                 # the same answer again and nothing is counted twice.
                 sessions.rewind(session)
                 return service_down(problem, session.lang, session.voice)
+            start_recap_early(session)
             if reply.get("action") == "done" and not settings.dev_viewer:
                 # The summary is all that is needed now. Forget the words.
                 sessions.forget_words(session)
@@ -218,18 +228,27 @@ def create_app(settings: Settings | None = None, judge=None) -> FastAPI:
             return error(404, "session_not_found")
         if session.phase != "summary":
             return error(409, "session_not_finished")
-        if session.recap is None:
+        if session.recap is None or session.recap.get("lang") != session.lang:
             if (stop := blocked(request)) is not None:
                 return stop
             if not sessions.begin_turn(session.id):
                 return error(409, "busy")
             try:
-                session.recap = tutor.judge.write_recap(session)
+                # Usually written in the background already; if not, now.
+                recap = recaps.take(session, timeout=120) or tutor.judge.write_recap(session)
+                session.recap = {**recap, "lang": session.lang}
             except ServiceDown as problem:
                 return service_down(problem, session.lang, session.voice)
             finally:
                 sessions.end_turn(session.id)
-        return {"lang": session.lang, **session.recap}
+        labels = session.recap.get("labels") or []
+        return {
+            **session.recap,
+            "lang": session.lang,
+            "labels": labels,
+            # Read out after the closing line: what they explained, and so on.
+            "spoken": spoken_summary(session, labels),
+        }
 
     @app.get("/api/session/{session_id}/summary")
     def session_summary(session_id: str):

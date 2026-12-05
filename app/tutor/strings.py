@@ -93,13 +93,52 @@ STRINGS = {
         "kannada": "ಪರವಾಗಿಲ್ಲ, ಇದು ಯೋಚಿಸಬೇಕಾದ ವಿಷಯ. ಒಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ ನೋಡು.",
     },
     # Said before the second hint. Encouraging, never a telling-off, and it
-    # makes no claim that the learner is close.
+    # makes no claim that the learner is close. Never "don't give up": a
+    # learner who wants to stop may simply say so (6 Dec 2026).
     "nudge_again": {
-        "hindi": "हार मत मानो, इसे और छोटा करके देखते हैं। बस एक बार और कोशिश करो।",
-        "english": "Do not give up, let us make this smaller. Try just once more.",
-        "punjabi": "ਹਾਰ ਨਾ ਮੰਨੋ, ਇਸਨੂੰ ਹੋਰ ਸੌਖਾ ਕਰਕੇ ਵੇਖਦੇ ਹਾਂ। ਬੱਸ ਇੱਕ ਵਾਰ ਹੋਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
-        "telugu": "వదిలేయకు, దీన్ని ఇంకా సులభంగా చూద్దాం. ఇంకొక్కసారి ప్రయత్నించు.",
-        "kannada": "ಬಿಟ್ಟುಕೊಡಬೇಡ, ಇದನ್ನು ಇನ್ನೂ ಸುಲಭವಾಗಿ ನೋಡೋಣ. ಇನ್ನೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸು.",
+        "hindi": "चलो, इसे और आसान करके देखते हैं।",
+        "english": "Let's make this one easier.",
+        "punjabi": "ਚਲੋ, ਇਸਨੂੰ ਹੋਰ ਸੌਖਾ ਕਰਕੇ ਵੇਖਦੇ ਹਾਂ।",
+        "telugu": "సరే, దీన్ని ఇంకా సులభంగా చూద్దాం.",
+        "kannada": "ಸರಿ, ಇದನ್ನು ಇನ್ನೂ ಸುಲಭವಾಗಿ ನೋಡೋಣ.",
+    },
+    # The learner's own wish (6 Dec 2026). Backups for when the model's own
+    # reply cannot be used.
+    "stop_ok": {
+        "hindi": "ठीक है, यहीं रुकते हैं। जब मन हो, वापस आ जाना।",
+        "english": "Sure, we'll stop here. Come back whenever you like.",
+        "punjabi": "ਠੀਕ ਹੈ, ਇੱਥੇ ਹੀ ਰੁਕਦੇ ਹਾਂ। ਜਦੋਂ ਮਨ ਕਰੇ, ਵਾਪਸ ਆ ਜਾਣਾ।",
+        "telugu": "సరే, ఇక్కడే ఆపేద్దాం. ఎప్పుడు అనిపిస్తే అప్పుడు మళ్ళీ రా.",
+        "kannada": "ಸರಿ, ಇಲ್ಲೇ ನಿಲ್ಲಿಸೋಣ. ಯಾವಾಗ ಬೇಕಾದರೂ ಮತ್ತೆ ಬಾ.",
+    },
+    "tell_all_ok": {
+        "hindi": (
+            "ठीक है, मैं पूरा explanation दिखा देता हूँ।",
+            "ठीक है, मैं पूरा explanation दिखा देती हूँ।",
+        ),
+        "english": "Sure, here is the whole explanation.",
+        "punjabi": (
+            "ਠੀਕ ਹੈ, ਮੈਂ ਪੂਰਾ explanation ਦਿਖਾ ਦਿੰਦਾ ਹਾਂ।",
+            "ਠੀਕ ਹੈ, ਮੈਂ ਪੂਰਾ explanation ਦਿਖਾ ਦਿੰਦੀ ਹਾਂ।",
+        ),
+        "telugu": "సరే, పూర్తి explanation చూపిస్తాను.",
+        "kannada": "ಸರಿ, ಪೂರ್ತಿ explanation ತೋರಿಸುತ್ತೇನೆ.",
+    },
+    # Asked once per session at most, after a bare "बस" or "नहीं".
+    "stop_or_hint": {
+        "hindi": "रोक दूँ, या एक hint दूँ?",
+        "english": "Shall I stop here, or give you a hint?",
+        "punjabi": "ਰੋਕ ਦਿਆਂ, ਜਾਂ ਇੱਕ hint ਦਿਆਂ?",
+        "telugu": "ఇక్కడ ఆపేయనా, లేదా ఒక hint ఇవ్వనా?",
+        "kannada": "ಇಲ್ಲೇ ನಿಲ್ಲಿಸಲಾ, ಅಥವಾ ಒಂದು hint ಕೊಡಲಾ?",
+    },
+    # After explaining the one point the learner asked about.
+    "tell_more": {
+        "hindi": "एक और सवाल पूछूँ, या पूरा explanation दिखाऊँ?",
+        "english": "Shall I ask one more question, or show you the full explanation?",
+        "punjabi": "ਇੱਕ ਹੋਰ ਸਵਾਲ ਪੁੱਛਾਂ, ਜਾਂ ਪੂਰਾ explanation ਦਿਖਾਵਾਂ?",
+        "telugu": "ఇంకో ప్రశ్న అడగనా, లేదా పూర్తి explanation చూపించనా?",
+        "kannada": "ಇನ್ನೊಂದು ಪ್ರಶ್ನೆ ಕೇಳಲಾ, ಅಥವಾ ಪೂರ್ತಿ explanation ತೋರಿಸಲಾ?",
     },
     # Said when both hints are used and the app explains the point itself.
     "explain_lead": {
@@ -114,6 +153,96 @@ STRINGS = {
         ),
         "telugu": "నువ్వు బాగా ప్రయత్నించావు. ఇది నేను వివరిస్తాను.",
         "kannada": "ನೀನು ಚೆನ್ನಾಗಿ ಪ್ರಯತ್ನಿಸಿದೆ. ಇದನ್ನು ನಾನು ವಿವರಿಸುತ್ತೇನೆ.",
+    },
+    # Asked once the first couple of points are done and more are still open.
+    # The learner may say no and go straight to the full explanation.
+    "ask_one_more": {
+        "hindi": (
+            "क्या मैं तुमसे एक और सवाल पूछ सकता हूँ? न चाहो तो 'नहीं' बोल दो, मैं सीधे पूरा explanation दिखा दूँगा।",
+            "क्या मैं तुमसे एक और सवाल पूछ सकती हूँ? न चाहो तो 'नहीं' बोल दो, मैं सीधे पूरा explanation दिखा दूँगी।",
+        ),
+        "english": "May I ask you one more question? If you'd rather not, just say no and I'll show you the full explanation.",
+        "punjabi": (
+            "ਕੀ ਮੈਂ ਤੁਹਾਨੂੰ ਇੱਕ ਹੋਰ ਸਵਾਲ ਪੁੱਛ ਸਕਦਾ ਹਾਂ? ਨਾ ਚਾਹੋ ਤਾਂ 'ਨਹੀਂ' ਬੋਲ ਦਿਓ, ਮੈਂ ਸਿੱਧਾ ਪੂਰਾ explanation ਦਿਖਾ ਦਿਆਂਗਾ।",
+            "ਕੀ ਮੈਂ ਤੁਹਾਨੂੰ ਇੱਕ ਹੋਰ ਸਵਾਲ ਪੁੱਛ ਸਕਦੀ ਹਾਂ? ਨਾ ਚਾਹੋ ਤਾਂ 'ਨਹੀਂ' ਬੋਲ ਦਿਓ, ਮੈਂ ਸਿੱਧਾ ਪੂਰਾ explanation ਦਿਖਾ ਦਿਆਂਗੀ।",
+        ),
+        "telugu": "నిన్ను ఇంకో ప్రశ్న అడగొచ్చా? వద్దనుకుంటే 'వద్దు' అని చెప్పు, నేరుగా పూర్తి explanation చూపిస్తాను.",
+        "kannada": "ನಿನಗೆ ಇನ್ನೊಂದು ಪ್ರಶ್ನೆ ಕೇಳಲಾ? ಬೇಡ ಅಂದರೆ 'ಬೇಡ' ಅನ್ನು, ನೇರವಾಗಿ ಪೂರ್ತಿ explanation ತೋರಿಸುತ್ತೇನೆ.",
+    },
+    "ask_two_more": {
+        "hindi": (
+            "क्या मैं तुमसे दो और सवाल पूछ सकता हूँ? न चाहो तो 'नहीं' बोल दो, मैं सीधे पूरा explanation दिखा दूँगा।",
+            "क्या मैं तुमसे दो और सवाल पूछ सकती हूँ? न चाहो तो 'नहीं' बोल दो, मैं सीधे पूरा explanation दिखा दूँगी।",
+        ),
+        "english": "May I ask you two more questions? If you'd rather not, just say no and I'll show you the full explanation.",
+        "punjabi": (
+            "ਕੀ ਮੈਂ ਤੁਹਾਨੂੰ ਦੋ ਹੋਰ ਸਵਾਲ ਪੁੱਛ ਸਕਦਾ ਹਾਂ? ਨਾ ਚਾਹੋ ਤਾਂ 'ਨਹੀਂ' ਬੋਲ ਦਿਓ, ਮੈਂ ਸਿੱਧਾ ਪੂਰਾ explanation ਦਿਖਾ ਦਿਆਂਗਾ।",
+            "ਕੀ ਮੈਂ ਤੁਹਾਨੂੰ ਦੋ ਹੋਰ ਸਵਾਲ ਪੁੱਛ ਸਕਦੀ ਹਾਂ? ਨਾ ਚਾਹੋ ਤਾਂ 'ਨਹੀਂ' ਬੋਲ ਦਿਓ, ਮੈਂ ਸਿੱਧਾ ਪੂਰਾ explanation ਦਿਖਾ ਦਿਆਂਗੀ।",
+        ),
+        "telugu": "నిన్ను ఇంకో రెండు ప్రశ్నలు అడగొచ్చా? వద్దనుకుంటే 'వద్దు' అని చెప్పు, నేరుగా పూర్తి explanation చూపిస్తాను.",
+        "kannada": "ನಿನಗೆ ಇನ್ನೂ ಎರಡು ಪ್ರಶ್ನೆ ಕೇಳಲಾ? ಬೇಡ ಅಂದರೆ 'ಬೇಡ' ಅನ್ನು, ನೇರವಾಗಿ ಪೂರ್ತಿ explanation ತೋರಿಸುತ್ತೇನೆ.",
+    },
+    # Said when the learner says no to more questions, before the closing line.
+    "more_declined": {
+        "hindi": "ठीक है।",
+        "english": "Sure.",
+        "punjabi": "ਠੀਕ ਹੈ।",
+        "telugu": "సరే.",
+        "kannada": "ಸರಿ.",
+    },
+    # The recorded line played at the end if the full explanation is still
+    # being written. The files are made from these texts by
+    # scripts/make_wait_clips.py, into web/clips/.
+    "summary_wait": {
+        "hindi": (
+            "मैं तुम्हारे लिए summary बना रहा हूँ। बस कुछ सेकंड रुको।",
+            "मैं तुम्हारे लिए summary बना रही हूँ। बस कुछ सेकंड रुको।",
+        ),
+        "english": "I'm putting your summary together. Just a few seconds.",
+        "punjabi": (
+            "ਮੈਂ ਤੁਹਾਡੇ ਲਈ summary ਬਣਾ ਰਿਹਾ ਹਾਂ। ਬੱਸ ਕੁਝ ਸਕਿੰਟ ਰੁਕੋ।",
+            "ਮੈਂ ਤੁਹਾਡੇ ਲਈ summary ਬਣਾ ਰਹੀ ਹਾਂ। ਬੱਸ ਕੁਝ ਸਕਿੰਟ ਰੁਕੋ।",
+        ),
+        "telugu": "నీ కోసం summary తయారు చేస్తున్నాను. కొన్ని సెకన్లు ఆగు.",
+        "kannada": "ನಿನಗಾಗಿ summary ತಯಾರಿಸುತ್ತಿದ್ದೇನೆ. ಕೆಲವು ಸೆಕೆಂಡು ತಾಳು.",
+    },
+    # Read out once the full explanation is ready: what the learner explained
+    # on their own, where they needed help, and what was not discussed.
+    "summary_green": {
+        "hindi": "ये तुमने खुद समझाया: {items}।",
+        "english": "You explained these on your own: {items}.",
+        "punjabi": "ਇਹ ਤੁਸੀਂ ਆਪ ਸਮਝਾਇਆ: {items}।",
+        "telugu": "ఇవి నువ్వు సొంతంగా వివరించావు: {items}.",
+        "kannada": "ಇವನ್ನು ನೀನೇ ವಿವರಿಸಿದೆ: {items}.",
+    },
+    "summary_amber": {
+        "hindi": "इनमें थोड़ी मदद लगी: {items}।",
+        "english": "You needed a little help with: {items}.",
+        "punjabi": "ਇਹਨਾਂ ਵਿੱਚ ਥੋੜ੍ਹੀ ਮਦਦ ਲੱਗੀ: {items}।",
+        "telugu": "వీటిలో కొంచెం సహాయం కావాల్సి వచ్చింది: {items}.",
+        "kannada": "ಇವುಗಳಲ್ಲಿ ಸ್ವಲ್ಪ ಸಹಾಯ ಬೇಕಾಯಿತು: {items}.",
+    },
+    "summary_skipped": {
+        "hindi": "इन पर आज बात नहीं हुई: {items}।",
+        "english": "We didn't get to: {items}.",
+        "punjabi": "ਇਹਨਾਂ ਬਾਰੇ ਅੱਜ ਗੱਲ ਨਹੀਂ ਹੋਈ: {items}।",
+        "telugu": "వీటి గురించి ఈ రోజు మాట్లాడలేదు: {items}.",
+        "kannada": "ಇವುಗಳ ಬಗ್ಗೆ ಇವತ್ತು ಮಾತಾಡಲಿಲ್ಲ: {items}.",
+    },
+    "summary_end": {
+        "hindi": "पूरा explanation और diagram नीचे है।",
+        "english": "The full explanation and a diagram are below.",
+        "punjabi": "ਪੂਰਾ explanation ਅਤੇ diagram ਹੇਠਾਂ ਹੈ।",
+        "telugu": "పూర్తి explanation, diagram కింద ఉన్నాయి.",
+        "kannada": "ಪೂರ್ತಿ explanation ಮತ್ತು diagram ಕೆಳಗೆ ಇದೆ.",
+    },
+    # Joins the last two items of a list: "A, B और C".
+    "and_word": {
+        "hindi": "और",
+        "english": "and",
+        "punjabi": "ਅਤੇ",
+        "telugu": "మరియు",
+        "kannada": "ಮತ್ತು",
     },
     "give_up_button": {
         "hindi": "मुझे नहीं पता",
@@ -137,12 +266,13 @@ STRINGS = {
         "telugu": "నేరుగా పూర్తి explanation చూపించు",
         "kannada": "ನೇರವಾಗಿ ಪೂರ್ತಿ explanation ತೋರಿಸು",
     },
+    # No total: the number of questions is never fixed in advance.
     "question_label": {
-        "hindi": "सवाल {n} / {total}",
-        "english": "Question {n} of {total}",
-        "punjabi": "ਸਵਾਲ {n} / {total}",
-        "telugu": "ప్రశ్న {n} / {total}",
-        "kannada": "ಪ್ರಶ್ನೆ {n} / {total}",
+        "hindi": "सवाल {n}",
+        "english": "Question {n}",
+        "punjabi": "ਸਵਾਲ {n}",
+        "telugu": "ప్రశ్న {n}",
+        "kannada": "ಪ್ರಶ್ನೆ {n}",
     },
     "recap_title": {
         "hindi": "पूरा explanation",
@@ -237,18 +367,20 @@ STRINGS = {
         "telugu": "నీ topic అర్థం చేసుకుంటున్నాను. కొంచెం ఆగు…",
         "kannada": "ನಿನ್ನ topic ಅರ್ಥ ಮಾಡಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ. ಸ್ವಲ್ಪ ತಾಳು…",
     },
+    # After any answer. It does not promise a question: the next reply may be
+    # a hint, an explanation or the end of the session.
     "thinking_question": {
         "hindi": (
-            "तुम्हारी बात समझ रहा हूँ और तुम्हारे लिए एक सवाल सोच रहा हूँ। थोड़ा रुको…",
-            "तुम्हारी बात समझ रही हूँ और तुम्हारे लिए एक सवाल सोच रही हूँ। थोड़ा रुको…",
+            "तुम्हारी बात समझ रहा हूँ। थोड़ा रुको…",
+            "तुम्हारी बात समझ रही हूँ। थोड़ा रुको…",
         ),
-        "english": "I am going through what you said and thinking of a question for you. One moment…",
+        "english": "I am going through what you said. One moment…",
         "punjabi": (
-            "ਤੁਹਾਡੀ ਗੱਲ ਸਮਝ ਰਿਹਾ ਹਾਂ ਅਤੇ ਤੁਹਾਡੇ ਲਈ ਇੱਕ ਸਵਾਲ ਸੋਚ ਰਿਹਾ ਹਾਂ। ਥੋੜ੍ਹਾ ਰੁਕੋ…",
-            "ਤੁਹਾਡੀ ਗੱਲ ਸਮਝ ਰਹੀ ਹਾਂ ਅਤੇ ਤੁਹਾਡੇ ਲਈ ਇੱਕ ਸਵਾਲ ਸੋਚ ਰਹੀ ਹਾਂ। ਥੋੜ੍ਹਾ ਰੁਕੋ…",
+            "ਤੁਹਾਡੀ ਗੱਲ ਸਮਝ ਰਿਹਾ ਹਾਂ। ਥੋੜ੍ਹਾ ਰੁਕੋ…",
+            "ਤੁਹਾਡੀ ਗੱਲ ਸਮਝ ਰਹੀ ਹਾਂ। ਥੋੜ੍ਹਾ ਰੁਕੋ…",
         ),
-        "telugu": "నువ్వు చెప్పింది అర్థం చేసుకుంటున్నాను, నీ కోసం ఒక ప్రశ్న ఆలోచిస్తున్నాను. కొంచెం ఆగు…",
-        "kannada": "ನೀನು ಹೇಳಿದ್ದನ್ನು ಅರ್ಥ ಮಾಡಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ, ನಿನಗಾಗಿ ಒಂದು ಪ್ರಶ್ನೆ ಯೋಚಿಸುತ್ತಿದ್ದೇನೆ. ಸ್ವಲ್ಪ ತಾಳು…",
+        "telugu": "నువ్వు చెప్పింది అర్థం చేసుకుంటున్నాను. కొంచెం ఆగు…",
+        "kannada": "ನೀನು ಹೇಳಿದ್ದನ್ನು ಅರ್ಥ ಮಾಡಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ. ಸ್ವಲ್ಪ ತಾಳು…",
     },
     "thinking_hint": {
         "hindi": (

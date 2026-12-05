@@ -7,6 +7,8 @@ from typing import Protocol
 GREEN = "green"  # the learner explained it without a hint
 AMBER = "amber"  # a hint was given, or the app explained it
 SKIPPED = "skipped"  # not discussed: the question limit was reached, or the learner jumped ahead
+# A point the learner got wrong and never sorted out is shown as AMBER too,
+# never as "not discussed", and the full explanation corrects it (6 Dec 2026).
 
 
 @dataclass
@@ -27,10 +29,25 @@ class KeyPoint:
     last_status: str = "missing"  # the judge's latest word: covered, missing, wrong
     hints: list[str] = field(default_factory=list)  # the hints given so far (two allowed)
     clarifies: int = 0  # times the learner asked us something about this point
+    wrong_words: str = ""  # the learner's incorrect words for it, until they put it right
 
     @property
     def closed(self) -> bool:
         return self.result is not None
+
+    @property
+    def outcome(self) -> str:
+        """What happened, in more detail than the three colours: own,
+        after_hint, told, said_wrong, not_discussed, or open."""
+        if self.result == GREEN:
+            return "own"
+        if self.result == SKIPPED:
+            return "not_discussed"
+        if self.result == AMBER:
+            if self.last_status == "explained by the tutor":
+                return "told"
+            return "after_hint" if self.last_status == "covered" else "said_wrong"
+        return "open"
 
 
 @dataclass
@@ -56,11 +73,16 @@ class Judgement:
     dont_know: bool = False
     off_topic: bool = False
     learner_asked: bool = False  # they asked us something instead of answering
+    # What the learner asked us for: none, hint, answer, stop or unclear, and
+    # for an answer whether it is this_point or the whole_topic.
+    learner_wants: str = "none"
+    wants_scope: str = "none"
     reply_lang: str = "hinglish"
     unclear_word: dict | None = None
     # The move the model made and the reply it wrote. The engine uses the
     # reply only if the move is the one its rules allow.
-    move: str = ""  # ask, hint1, hint2, explain, done, clarify, off_topic
+    move: str = ""  # ask, hint1, hint2, explain, ask_more, done, clarify, off_topic,
+    # or one of the moves for the learner's own wish: stop, tell, tell_all, choice
     about_id: int | None = None  # the key point the reply's question is about
     reply: str = ""  # the whole spoken reply
     question: str = ""  # the question inside the reply
@@ -80,7 +102,8 @@ class Session:
     voice: str = "male"  # the tutor's voice: male or female
     lang: str = "hinglish"  # hindi, hinglish, english, punjabi, telugu, kannada
     preferred_lang: str = ""  # the app language the learner picked, if any
-    # topic -> level -> confirm -> explain -> follow_up -> summary
+    # topic -> level -> confirm -> explain -> follow_up -> (more) -> summary.
+    # "more" means we asked "may I ask two more questions?" and wait for the answer.
     phase: str = "topic"
     topic_text: str = ""  # what the learner said
     first_words: str = ""  # their first words in full, in case they already explained
@@ -93,8 +116,14 @@ class Session:
     not_heard_count: int = 0
     word_checks: int = 0  # times we asked "did you say X or Y?"
     held_words: str = ""  # the answer waiting for that word to be settled
-    questions_total: int = 0  # how many points we will ask about (told to the learner)
+    # No number of questions is announced. A few points are asked about first;
+    # if more are open after that, the learner is asked whether we may ask more.
+    questions_allowed: int = 0  # points we may ask about now (0 until the first explanation)
     questions_asked: int = 0  # how many we have asked about so far
+    asked_for_more: bool = False  # we asked "may I ask more?" (asked once at most)
+    more_offered: int = 0  # how many more we asked to ask
+    choice_asked: bool = False  # we asked "shall I stop, or give a hint?" (once at most)
+    ended_by: str = ""  # "stop" or "tell_all" if the learner's own words ended it
     recap: dict | None = None  # the full explanation and diagram, once written
     history: list[tuple[str, str]] = field(default_factory=list)  # (who, text)
     notes: list[dict] = field(default_factory=list)  # for the developer's viewer
@@ -106,15 +135,20 @@ class Session:
         return {
             "done": sum(1 for p in self.points if p.closed),
             "total": len(self.points),
-            # "Question 2 of 3", so the learner knows how much is left.
+            # "Question 2". No total is shown: it can grow if the learner agrees.
             "question": self.questions_asked,
-            "questions": self.questions_total,
+            "questions": self.questions_allowed,
+            # Hints given on the open question, so the page can say what it is
+            # doing while the learner waits (a hint, or explaining after two).
+            "hints": len(current.hints) if (current := self.point(self.current_id)) else 0,
         }
 
     def summary(self) -> dict:
         return {
             "points": [
-                {"statement": p.statement, "result": p.result or AMBER}
+                # Every point has a result by now. If one did not, it was
+                # never settled, so it must not claim the learner was helped.
+                {"statement": p.statement, "result": p.result or SKIPPED, "outcome": p.outcome}
                 for p in self.points
             ]
         }
@@ -129,7 +163,7 @@ class Judge(Protocol):
 
     def make_key_points(
         self, topic: str, level: str, confirmed: bool, conversation: str = "",
-        preferred_lang: str = "",
+        preferred_lang: str = "", voice: str = "male",
     ) -> TopicPlan: ...
 
     def judge_turn(self, session: Session, transcript: str) -> Judgement: ...

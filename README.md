@@ -2,7 +2,7 @@
 
 "Samjhao" is Hindi for "explain it to me". It is a voice tutor that listens.
 
-Most learning apps talk and the student listens. Samjhao does the opposite. The learner picks a class, says a topic and explains it aloud. Samjhao finds the part that was wrong or skipped and asks about it, in at most three short questions. It gives hints before answers.
+Most learning apps talk and the student listens. Samjhao does the opposite. The learner picks a class, says a topic and explains it aloud. Samjhao finds the part that was wrong or skipped and asks about it in a few short questions, and asks before it asks more. It gives hints before answers, and stops or explains as soon as the learner asks it to.
 
 - If the learner is stuck, they get a gentle hint, then a stronger one, each with a nudge to try once more. Only after both hints does Samjhao explain that point and move on.
 - The session ends with the full explanation and a simple diagram. The learner can jump to it at any time.

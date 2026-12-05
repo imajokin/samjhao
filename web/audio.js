@@ -8,8 +8,15 @@
 // Recording stops on a second tap, after 5 seconds of silence once the
 // learner has spoken (with a visible countdown), or after 90 seconds.
 
+// Limits for the background-noise level (0 to 1). Speech must be 2.5 times
+// louder than it. The cap keeps a noisy hall from making speech look like
+// silence; the floor keeps a silent room from making every sound count.
+const NOISE_FLOOR_MIN = 0.01;
+const NOISE_FLOOR_MAX = 0.04;
+
 const Recorder = {
   active: false,
+  _starting: false,
   _stream: null,
   _context: null,
   _recorder: null,
@@ -32,11 +39,18 @@ const Recorder = {
   //           maxSeconds, silenceSeconds}
   // Throws if the mic is refused or missing.
   async start(options) {
-    if (this.active) return;
+    // Never two recordings at once, even if start is called again while the
+    // browser is still switching the mic on.
+    if (this.active || this._starting) return;
+    this._starting = true;
     this._options = { maxSeconds: 90, silenceSeconds: 5, ...options };
-    this._stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
-    });
+    try {
+      this._stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+      });
+    } finally {
+      this._starting = false;
+    }
     this.active = true;
 
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -57,7 +71,10 @@ const Recorder = {
       lastVoiceAt: now,
       heardVoice: false,
       meterWorks: false, // becomes true once the sound meter shows any signal
-      noiseFloor: 0.01,
+      // The room's background noise. Starts at the highest value it may take
+      // and only comes down, to the quietest moment heard (see _tick).
+      noiseFloor: NOISE_FLOOR_MAX,
+      rotating: false, // true while one piece is closing and the next not yet started
       reason: "",
     };
     this._startPiece();
@@ -76,9 +93,14 @@ const Recorder = {
     const options = this._options;
     const now = performance.now();
 
-    // Learn the room's background noise in the first half second.
-    if (now - state.startedAt < 500) {
-      state.noiseFloor = Math.max(state.noiseFloor, level);
+    // Learn the room's background noise from its quietest moments, never its
+    // loudest. Taking the loudest sound of the first half second (as before)
+    // mistook a learner who starts talking at once for background noise:
+    // their speech then never counted as speech, and the recording was cut
+    // off after 8 seconds. Readings of almost nothing are the meter starting
+    // up, not the room, so they are skipped.
+    if (level > 0.0005) {
+      state.noiseFloor = Math.max(NOISE_FLOOR_MIN, Math.min(state.noiseFloor, level));
     }
     if (level > 0) state.meterWorks = true;
     const speaking = level > Math.max(0.015, state.noiseFloor * 2.5);
@@ -105,7 +127,8 @@ const Recorder = {
     // Start a new piece at a pause, so words are not cut in half.
     const pieceAge = (now - state.pieceStartedAt) / 1000;
     const atPause = quietFor >= 0.35;
-    if ((pieceAge >= 20 && atPause) || pieceAge >= 28) {
+    if (!state.rotating && ((pieceAge >= 20 && atPause) || pieceAge >= 28)) {
+      state.rotating = true;
       this._recorder.stop(); // its onstop starts the next piece
     }
     return undefined;
@@ -119,6 +142,7 @@ const Recorder = {
       if (event.data && event.data.size) chunks.push(event.data);
     };
     recorder.onstop = () => {
+      this._state.rotating = false;
       const blob = new Blob(chunks, { type: recorder.mimeType || mimeType || "audio/webm" });
       const cancelled = this._state.reason === "cancel";
       if (blob.size && !cancelled && this._options.onPiece) this._options.onPiece(blob);
@@ -145,9 +169,11 @@ const Recorder = {
     clearInterval(this._timer);
     if (this._recorder && this._recorder.state !== "inactive") {
       this._recorder.stop(); // onstop hands over the last piece, then finishes
-    } else {
+    } else if (!this._state.rotating) {
       this._finish();
     }
+    // Otherwise a piece is closing right now. Its onstop hands it over and
+    // then finishes, so those last seconds of speech are not lost.
   },
 
   _finish() {

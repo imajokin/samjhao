@@ -23,7 +23,7 @@ class FakeJudge:
     def __init__(self, fail=False):
         self.fail = fail
 
-    def make_key_points(self, topic, level, confirmed, conversation="", preferred_lang=""):
+    def make_key_points(self, topic, level, confirmed, conversation="", preferred_lang="", voice="male"):
         if self.fail:
             raise ServiceDown("judging", "test")
         points = [
@@ -33,7 +33,10 @@ class FakeJudge:
         return TopicPlan("ok", "Day and night", "Class 8", key_points=points)
 
     def write_recap(self, session):
+        self.recap_calls = getattr(self, "recap_calls", 0) + 1
+        self.recap_langs = getattr(self, "recap_langs", []) + [session.lang]
         return {"explanation": "The whole idea.", "diagram_caption": "A picture.",
+                "labels": ["Earth घूमती है", "एक चक्कर में एक दिन"],
                 "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'></svg>"}
 
     def write_support(self, session, point):
@@ -67,7 +70,7 @@ class SessionRoutes(unittest.TestCase):
         self.assertEqual(turn["action"], "follow_up")
         self.assertEqual(turn["text"], "How long?")
         self.assertEqual((turn["progress"]["done"], turn["progress"]["total"]), (1, 2))
-        self.assertEqual((turn["progress"]["question"], turn["progress"]["questions"]), (1, 1))
+        self.assertEqual(turn["progress"]["question"], 1)
         self.assertNotIn("summary", turn)
 
         # The key points stay hidden until the end.
@@ -217,6 +220,33 @@ class FullExplanation(unittest.TestCase):
         recap = api.get(f"/api/session/{sid}/recap").json()
         self.assertEqual(recap["explanation"], "The whole idea.")
         self.assertTrue(recap["svg"].startswith("<svg"))
+
+    def test_recap_is_written_early_and_only_once(self):
+        # 5 Dec 2026: the full explanation starts in the background as soon
+        # as the first explanation is judged, so it is ready at the end.
+        judge = FakeJudge()
+        api = client(judge)
+        sid = api.post("/api/session/start", json={"topic_text": "Day and night, Class 8"}).json()["session_id"]
+        self.assertEqual(getattr(judge, "recap_calls", 0), 0)  # nothing to write before an explanation
+        api.post(f"/api/session/{sid}/turn", json={"transcript": LONG})
+        api.post(f"/api/session/{sid}/turn", json={"transcript": "everything"})
+        recap = api.get(f"/api/session/{sid}/recap").json()
+        api.get(f"/api/session/{sid}/recap")
+        self.assertEqual(judge.recap_calls, 1)
+        self.assertEqual(recap["labels"], ["Earth घूमती है", "एक चक्कर में एक दिन"])
+
+    def test_the_spoken_summary_says_what_they_explained(self):
+        api = client()
+        sid = api.post("/api/session/start", json={"topic_text": "Day and night, Class 8",
+                                                   "app_language": "hindi"}).json()["session_id"]
+        api.post(f"/api/session/{sid}/turn", json={"transcript": LONG})
+        api.post(f"/api/session/{sid}/finish")
+        recap = api.get(f"/api/session/{sid}/recap").json()
+        self.assertEqual(
+            recap["spoken"],
+            "ये तुमने खुद समझाया: Earth घूमती है। इन पर आज बात नहीं हुई: एक चक्कर में एक दिन। "
+            "पूरा explanation और diagram नीचे है।",
+        )
 
     def test_unsafe_diagrams_are_dropped(self):
         from app.tutor.judge import safe_svg

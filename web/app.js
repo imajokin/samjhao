@@ -50,6 +50,11 @@ const state = {
   voiceOn: false, // true when the mic can be used
   where: "home", // which mic is in use: "home" or "talk"
   lastWasSpoken: false,
+  micStarting: false, // true while the mic is being switched on
+  hints: 0, // hints given on the open question, from the server
+  // Goes up when the learner leaves for the home screen, so a reply that
+  // arrives after that is thrown away instead of shown or spoken.
+  run: 0,
 };
 
 function byId(id) {
@@ -214,7 +219,10 @@ function setMic(mode) {
   // The cancel button is there only while recording.
   byId("cancel-home").hidden = mode !== "recording";
   byId("cancel-talk").hidden = mode !== "recording";
-  const label = mode === "recording" ? Lang.both("listening") : Lang.both("tap_to_speak");
+  let label = Lang.both("tap_to_speak");
+  if (mode === "recording") label = Lang.both("listening", chosenVoice());
+  // While Samjhao works, the switched-off mic must not say "tap the mic".
+  if (mode === "busy") label = phrase("thinking", "सोच रहा हूँ…");
   if (state.voiceOn) {
     byId("mic-label").textContent = label;
     byId("talk-mic-label").textContent = label;
@@ -230,7 +238,10 @@ function listen() {
       onQuiet: (secondsLeft) => {
         // A pause is fine. Show how long before the recording is sent.
         if (!Recorder.active) return;
-        const label = secondsLeft ? Lang.both("pausing").replace(/\{n\}/g, secondsLeft) : Lang.both("listening");
+        const voice = chosenVoice();
+        const label = secondsLeft
+          ? Lang.both("pausing", voice).replace(/\{n\}/g, secondsLeft)
+          : Lang.both("listening", voice);
         byId("mic-label").textContent = label;
         byId("talk-mic-label").textContent = label;
       },
@@ -254,12 +265,20 @@ function listen() {
         resolve({ text, languageCode: code || "", failed });
       },
     })
-      .then(() => setMic("recording"))
-      .catch(reject);
+      .then(() => {
+        state.micStarting = false;
+        setMic("recording");
+      })
+      .catch((error) => {
+        state.micStarting = false;
+        reject(error);
+      });
   });
 }
 
 async function micTapped(where, redo) {
+  // A second tap while the mic is still switching on would open it twice.
+  if (state.micStarting) return;
   if (where === "home" && !Recorder.active && !haveLevel()) return;
   Player.unlock();
   if (Recorder.active) {
@@ -269,6 +288,7 @@ async function micTapped(where, redo) {
   if (state.busy) return;
   Player.stop();
   state.where = where;
+  state.micStarting = true;
 
   let heard;
   try {
@@ -323,7 +343,9 @@ function sayLocally(text, where, aloud) {
 
 async function speak(text) {
   if (!state.config || !state.config.speech || !text) return;
+  const run = state.run;
   const reply = await Api.speak(text, state.lang, chosenVoice());
+  if (run !== state.run) return; // the learner has gone back home
   if (reply.ok && reply.data instanceof Blob && !Recorder.active) {
     await Player.play(reply.data);
   }
@@ -344,14 +366,18 @@ function guessLanguage(text) {
   return "";
 }
 
-// While the learner waits, say exactly what Samjhao is doing:
-// "writing" (turning speech into text), "topic", "question" or "hint".
-function setBusy(busy, kind) {
+// While the learner waits, say exactly what Samjhao is doing. `key` is the
+// phrase to show: "thinking_topic", "thinking_question", "thinking_hint" or
+// the plain "thinking".
+function setBusy(busy, key) {
   state.busy = busy;
   byId("thinking").hidden = !busy;
   byId("tutor-text").classList.toggle("waiting", busy);
   if (busy) {
-    byId("thinking").textContent = phrase("thinking_" + (kind || "question"), "थोड़ा रुको…");
+    byId("thinking").textContent = phrase(key || "thinking_question", "थोड़ा रुको…");
+    // The waiting line sits at the top. After scrolling down to answer, the
+    // learner would otherwise not see it.
+    if (!byId("talk").hidden) window.scrollTo(0, 0);
   }
   for (const button of document.querySelectorAll(".send")) {
     button.disabled = busy;
@@ -359,16 +385,14 @@ function setBusy(busy, kind) {
   setMic(busy ? "busy" : "idle");
 }
 
-// "Question 2 of 3": the learner always knows how much is left.
+// "Question 2". No total: Samjhao may ask whether it can ask a couple more.
 function showProgress(progress) {
   const label = byId("question-label");
   if (!progress || !progress.questions || !progress.question) {
     label.hidden = true;
     return;
   }
-  label.textContent = phrase("question_label", "सवाल {n} / {total}")
-    .replace("{n}", progress.question)
-    .replace("{total}", progress.questions);
+  label.textContent = phrase("question_label", "सवाल {n}").replace("{n}", progress.question);
   label.hidden = false;
 }
 
@@ -391,6 +415,7 @@ function showProblem(reply) {
   if (data.error === "session_not_found") text = TEXT.sessionGone;
   if (data.error === "keys_not_set") text = NOTICES.none.hi + " / " + NOTICES.none.en;
   byId("tutor-text").textContent = text;
+  window.scrollTo(0, 0);
 }
 
 // The learner says "I don't know" with a tap. Samjhao nudges and gives the
@@ -399,8 +424,11 @@ async function giveUp() {
   if (!state.sessionId || state.busy || Recorder.active) return;
   Player.unlock();
   Player.stop();
-  setBusy(true, "hint");
+  // After two hints Samjhao explains instead of giving a third.
+  setBusy(true, state.hints >= 2 ? "thinking" : "thinking_hint");
+  const run = state.run;
   const reply = await Api.turn(state.sessionId, "", { silent: true });
+  if (run !== state.run) return;
   setBusy(false);
   if (!reply.ok) {
     showProblem(reply);
@@ -415,8 +443,10 @@ async function jumpToExplanation() {
   if (Recorder.active) Recorder.cancel();
   Player.unlock();
   Player.stop();
-  setBusy(true, "topic");
+  setBusy(true, "thinking");
+  const run = state.run;
   const reply = await Api.finish(state.sessionId);
+  if (run !== state.run) return;
   setBusy(false);
   if (!reply.ok) {
     showProblem(reply);
@@ -427,22 +457,26 @@ async function jumpToExplanation() {
 
 function showReply(data) {
   state.lang = data.lang || state.lang;
+  state.hints = (data.progress && data.progress.hints) || 0;
   // The give-up button only makes sense while a question is open.
   const asking = ["follow_up", "hint", "app_explains", "off_topic"].includes(data.action);
   byId("give-up").hidden = !asking;
   byId("give-up").textContent = phrase("give_up_button", "मुझे नहीं पता");
   // Jumping to the full explanation is possible once the topic is settled.
-  const inSession = asking || data.action === "start_explain" || data.action === "confirm_word";
+  // While Samjhao asks "may I ask two more?", this button is the one-tap no.
+  const inSession = asking || ["start_explain", "confirm_word", "ask_more"].includes(data.action);
   byId("jump").hidden = !inSession;
   byId("jump").textContent = phrase("jump_button", "सीधे पूरा explanation दिखाओ");
   if (data.action === "show_text_box") showTextBox(false);
   if (data.action === "done") {
-    showSummary(data);
-  } else {
-    byId("tutor-text").textContent = data.text;
-    showProgress(data.progress);
-    byId("talk-input").value = "";
+    showSummary(data); // it speaks the closing line itself, then the summary
+    return;
   }
+  byId("tutor-text").textContent = data.text;
+  showProgress(data.progress);
+  byId("talk-input").value = "";
+  // A new question starts at the top of the screen, never half cut off.
+  window.scrollTo(0, 0);
   speak(data.text); // everything shown is also spoken
 }
 
@@ -458,8 +492,10 @@ async function beginTopic(topicText, languageCode, spoken) {
   showHeard(text, false);
   showProgress(null);
   show("talk");
-  setBusy(true, "topic");
+  setBusy(true, "thinking_topic");
+  const run = state.run;
   const reply = await Api.start(text, chosenVoice(), languageCode, chosenLevel(), Lang.chosen ? appReplyLanguage() : "");
+  if (run !== state.run) return;
   setBusy(false);
   if (!reply.ok) {
     showProblem(reply);
@@ -480,8 +516,10 @@ async function sendAnswer(text, flags, spoken) {
   }
   if (answer) showHeard(answer, spoken);
   if (!Lang.chosen) state.lang = guessLanguage(answer) || state.lang;
-  setBusy(true, "question");
+  setBusy(true, "thinking_question");
+  const run = state.run;
   const reply = await Api.turn(state.sessionId, answer, flags);
+  if (run !== state.run) return;
   setBusy(false);
   if (!reply.ok) {
     showProblem(reply);
@@ -509,17 +547,54 @@ function showSummary(data) {
     mark.textContent = symbol;
     mark.setAttribute("aria-label", label);
     const text = document.createElement("span");
-    text.textContent = point.statement;
+    text.className = "point-text";
+    text.textContent = point.statement; // replaced by a label in their language once the recap arrives
     item.appendChild(mark);
     item.appendChild(text);
     list.appendChild(item);
   }
   byId("new-topic").textContent = phrase("new_topic_button", "नया topic");
   show("summary");
-  loadRecap(state.sessionId);
+  window.scrollTo(0, 0);
+  finishAloud(data.text, state.sessionId);
 }
 
-// The full explanation and its diagram arrive a few seconds after the summary.
+// The end of a session, out loud: the closing line; then, only if the full
+// explanation is still being written, a short recorded "one moment" line;
+// then what the learner explained on their own and where they needed help.
+async function finishAloud(closing, sessionId) {
+  const run = state.run;
+  let ready = false;
+  const recap = loadRecap(sessionId).then((data) => {
+    ready = true;
+    return data;
+  });
+  await speak(closing);
+  if (run !== state.run) return;
+  if (!ready) await playWaitClip();
+  const data = await recap;
+  if (run !== state.run || !data || !data.spoken) return;
+  await speak(data.spoken);
+}
+
+// "I'm putting your summary together", recorded in advance so it plays at
+// once. Made by scripts/make_wait_clips.py.
+async function playWaitClip() {
+  if (!state.config || !state.config.speech || Recorder.active) return;
+  const lang = ["hindi", "english", "punjabi", "telugu", "kannada"].includes(state.lang) ? state.lang : "hindi";
+  try {
+    const reply = await fetch("clips/summary-wait-" + lang + "-" + chosenVoice() + ".mp3");
+    if (!reply.ok) return;
+    const clip = await reply.blob();
+    if (!Recorder.active) await Player.play(clip);
+  } catch (problem) {
+    // No clip, no harm: the waiting line on screen says the same.
+  }
+}
+
+// The full explanation and its diagram. Usually ready at once (it is written
+// in the background during the questions); otherwise a few seconds later.
+// Returns the recap, or null.
 async function loadRecap(sessionId) {
   byId("recap-title").textContent = phrase("recap_title", "पूरा explanation");
   byId("recap-loading").textContent = phrase("recap_loading", "पूरा explanation बना रहा हूँ…");
@@ -530,17 +605,22 @@ async function loadRecap(sessionId) {
   byId("video-soon").textContent = phrase("video_soon", "Video जल्द जोड़ा जाएगा।");
   if (!sessionId) {
     byId("recap-loading").hidden = true;
-    return;
+    return null;
   }
   const reply = await Api.recap(sessionId);
-  if (state.sessionId !== sessionId) return; // the learner has moved on
+  if (state.sessionId !== sessionId) return null; // the learner has moved on
   byId("recap-loading").hidden = true;
   if (!reply.ok || !reply.data.explanation) {
     byId("recap-text").textContent = TEXT.serviceDown;
     byId("recap-text").hidden = false;
-    return;
+    return null;
   }
   const recap = reply.data;
+  // The points in the learner's own language, in place of the English ones.
+  const shown = byId("points").querySelectorAll(".point-text");
+  if (Array.isArray(recap.labels) && recap.labels.length === shown.length) {
+    shown.forEach((item, i) => (item.textContent = recap.labels[i]));
+  }
   byId("recap-text").textContent = recap.explanation;
   byId("recap-text").hidden = false;
   if (state.config && state.config.speech) {
@@ -556,11 +636,15 @@ async function loadRecap(sessionId) {
     byId("diagram-caption").textContent = recap.diagram_caption || "";
     byId("diagram").hidden = false;
   }
+  return recap;
 }
 
 function backHome() {
+  state.run += 1; // replies still on their way are now ignored
   Player.stop();
-  if (Recorder.active) Recorder.stop("tap");
+  // Throw the recording away. Stopping it normally would send it.
+  if (Recorder.active) Recorder.cancel();
+  if (state.busy) setBusy(false);
   state.sessionId = null;
   byId("home-input").value = "";
   if (state.voiceOn) byId("mic-label").textContent = Lang.both("tap_to_speak");

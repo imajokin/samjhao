@@ -73,6 +73,10 @@ const Api = {
   },
 
   // Text -> spoken audio (a Blob)
+  feedback(rating, comment, lang) {
+    return this.send("POST", "/api/feedback", { rating, comment, lang });
+  },
+
   speak(text, lang, voice) {
     return Api.send("POST", "/api/speak", { text, lang, voice });
   },

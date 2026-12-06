@@ -10,6 +10,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 import hashlib
+import hmac
 import re
 from html import escape
 
@@ -18,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.config import Settings, load_settings
+from app.feedback import FeedbackStore, results_page
 from app.providers import stt_sarvam, tts_sarvam
 from app.providers.errors import DailyCap, ServiceDown
 from app.providers.llm_openrouter import OpenRouter
@@ -46,6 +48,12 @@ class TurnBody(BaseModel):
     redo: bool = False  # "Heard it wrong? Say it again": replaces the last answer
 
 
+class FeedbackBody(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    comment: str = Field(default="", max_length=1000)
+    lang: str = Field(default="", max_length=12)
+
+
 class SpeakBody(BaseModel):
     text: str = Field(default="", max_length=2500)
     lang: str = Field(default="hindi", max_length=12)
@@ -67,7 +75,7 @@ def versioned_home() -> str:
             stamp.update(path.read_bytes())
     version = stamp.hexdigest()[:10]
     page = (WEB_DIR / "index.html").read_text(encoding="utf-8")
-    return re.sub(r'(href|src)="((?:styles\.css|i18n\.js|api\.js|audio\.js|app\.js))"',
+    return re.sub(r'(href|src)="((?:styles\.css|i18n\.js|api\.js|audio\.js|ring\.js|app\.js))"',
                   rf'\1="\2?v={version}"', page)
 
 
@@ -90,6 +98,7 @@ def create_app(settings: Settings | None = None, judge=None) -> FastAPI:
     limiter = RateLimiter(settings.rate_limit_per_minute, settings.daily_request_cap)
     tutor = Tutor(judge or LLMJudge(OpenRouter(settings)))
     recaps = RecapJobs(tutor.judge.write_recap)
+    feedback = FeedbackStore(settings.feedback_db)
 
     def start_recap_early(session) -> None:
         """Once the first explanation is judged, the language is known: start
@@ -277,6 +286,22 @@ def create_app(settings: Settings | None = None, judge=None) -> FastAPI:
             return await run_in_threadpool(stt_sarvam.transcribe, settings, audio, content_type)
         except ServiceDown as problem:
             return service_down(problem, "hinglish")
+
+    @app.post("/api/feedback")
+    def feedback_add(body: FeedbackBody, request: Request):
+        """A rating from the box at the end of a session. Only the rating, the
+        comment and the app language are kept."""
+        if (stop := blocked(request)) is not None:
+            return stop
+        feedback.add(body.rating, body.comment.strip(), body.lang.strip())
+        return {"ok": True}
+
+    @app.get("/feedback", response_class=HTMLResponse)
+    def feedback_page(key: str = ""):
+        """The private list of ratings. Needs FEEDBACK_KEY; otherwise not found."""
+        if not settings.feedback_key or not hmac.compare_digest(key, settings.feedback_key):
+            return HTMLResponse("Not found", status_code=404)
+        return HTMLResponse(results_page(feedback.all()), headers={"X-Robots-Tag": "noindex"})
 
     @app.post("/api/speak")
     def speak(body: SpeakBody, request: Request):

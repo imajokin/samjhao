@@ -319,3 +319,34 @@ class StoreAndLimiter(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Feedback(unittest.TestCase):
+    """Friends testing Samjhao leave a rating; only Shubham sees the list."""
+
+    def setUp(self):
+        import tempfile
+
+        self.folder = tempfile.TemporaryDirectory()
+        self.db = f"{self.folder.name}/feedback.sqlite3"
+
+    def tearDown(self):
+        self.folder.cleanup()
+
+    def test_a_rating_is_kept_and_shown_only_with_the_key(self):
+        api = client(FEEDBACK_DB=self.db, FEEDBACK_KEY="secret-page")
+        self.assertEqual(api.post("/api/feedback", json={"rating": 4, "comment": "<b>nice</b>", "lang": "hindi"}).json(),
+                         {"ok": True})
+        self.assertEqual(api.post("/api/feedback", json={"rating": 0}).status_code, 422)
+        self.assertEqual(api.post("/api/feedback", json={"rating": 6}).status_code, 422)
+        self.assertEqual(api.get("/feedback").status_code, 404)
+        self.assertEqual(api.get("/feedback?key=wrong").status_code, 404)
+        page = api.get("/feedback?key=secret-page")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("1 rating, average 4.0", page.text)
+        self.assertIn("&lt;b&gt;nice&lt;/b&gt;", page.text)  # comments are shown as text, never as code
+
+    def test_with_no_key_the_page_does_not_exist(self):
+        api = client(FEEDBACK_DB=self.db, FEEDBACK_KEY="")
+        api.post("/api/feedback", json={"rating": 5})
+        self.assertEqual(api.get("/feedback?key=").status_code, 404)

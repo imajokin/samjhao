@@ -69,6 +69,8 @@ class Settings:
     daily_model_call_cap: int
     speak_max_chars: int
     dev_viewer: bool
+    feedback_db: str  # where friends' ratings are kept (a file; on Railway, on a volume)
+    feedback_key: str  # the password for the private feedback page; blank = page off
 
     @property
     def judging(self) -> bool:
@@ -139,4 +141,8 @@ def load_settings() -> Settings:
         # A page that shows the current conversations, for the developer only.
         # Off unless switched on. Never switch it on for the public link.
         dev_viewer=_text("DEV_VIEWER").lower() == "on",
+        # Ratings and comments from people testing Samjhao. Nothing a learner
+        # says is stored, only what they type into the feedback box.
+        feedback_db=_text("FEEDBACK_DB", "data/feedback.sqlite3"),
+        feedback_key=_key("FEEDBACK_KEY"),
     )

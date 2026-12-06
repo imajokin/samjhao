@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Samjhao: a voice tutor that listens</title>
   <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#eef4ff">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Raleway:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -71,11 +75,15 @@
       <p class="prompt-en en2" lang="en">Tap the mic, say the topic and start explaining.</p>
     </section>
 
-    <button class="mic" id="mic" type="button" disabled aria-label="Mic">
+    <!-- The mic sits inside the ribbon ring, which moves while the learner talks. -->
+    <div class="mic-stage">
+      <canvas class="ring" id="home-ring" aria-hidden="true"></canvas>
+      <button class="mic" id="mic" type="button" disabled aria-label="Mic">
       <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true">
         <path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.9V20H8.5a1 1 0 1 0 0 2h7a1 1 0 1 0 0-2H13v-2.6a6 6 0 0 0 5-5.9z"/>
       </svg>
-    </button>
+      </button>
+    </div>
     <p class="mic-label" id="mic-label">Checking…</p>
     <button type="button" class="cancel" id="cancel-home" data-tb="cancel" hidden>रद्द करो · Cancel</button>
 
@@ -127,7 +135,14 @@
 
     <p class="question-label" id="question-label" hidden></p>
 
-    <p class="tutor-text" id="tutor-text" aria-live="polite"></p>
+    <!-- Samjhao's words sit inside the ribbon ring: deep blue while the
+         learner talks, sky blue while Samjhao talks. -->
+    <section class="ring-stage" id="talk-stage">
+      <canvas class="ring" id="talk-ring" aria-hidden="true"></canvas>
+      <p class="speaker" id="speaker"><span class="speaker-dot" aria-hidden="true"></span><span id="speaker-name">Samjhao</span></p>
+      <p class="tutor-text" id="tutor-text" aria-live="polite"></p>
+      <p class="timer" id="timer" aria-hidden="true" hidden>00:00</p>
+    </section>
     <p class="thinking" id="thinking" hidden></p>
 
     <section class="heard" id="heard" hidden>
@@ -192,6 +207,24 @@
       <br>
       <span class="mark skipped" aria-hidden="true">–</span> <span data-tb="legend_skipped">We did not get to this one</span>
     </p>
+    <!-- Friends testing Samjhao leave a rating. Only the rating and the
+         comment are saved, never what the learner said. -->
+    <section class="feedback" id="feedback">
+      <h2 data-tb="feedback_title">Samjhao कैसा लगा? · How was Samjhao?</h2>
+      <div class="stars" id="stars" role="radiogroup" aria-label="Rating">
+        <button type="button" role="radio" aria-checked="false" data-rating="1" aria-label="1">1</button>
+        <button type="button" role="radio" aria-checked="false" data-rating="2" aria-label="2">2</button>
+        <button type="button" role="radio" aria-checked="false" data-rating="3" aria-label="3">3</button>
+        <button type="button" role="radio" aria-checked="false" data-rating="4" aria-label="4">4</button>
+        <button type="button" role="radio" aria-checked="false" data-rating="5" aria-label="5">5</button>
+      </div>
+      <p class="stars-scale"><span data-t="feedback_low">बिल्कुल नहीं</span><span data-t="feedback_high">बहुत अच्छा</span></p>
+      <textarea id="feedback-comment" rows="3" maxlength="1000"></textarea>
+      <button type="button" class="send wide" id="feedback-send" data-tb="feedback_send" disabled>भेजो · Send</button>
+      <p class="feedback-note" data-tb="feedback_note">Only your rating and comment are saved.</p>
+      <p class="feedback-done" id="feedback-done" data-tb="feedback_thanks" hidden>शुक्रिया! · Thank you!</p>
+    </section>
+
     <button type="button" class="send wide" id="new-topic">नया topic</button>
   </main>
 
@@ -202,6 +235,7 @@
   <script src="i18n.js"></script>
   <script src="api.js"></script>
   <script src="audio.js"></script>
+  <script src="ring.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

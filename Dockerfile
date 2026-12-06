@@ -13,10 +13,11 @@ COPY app ./app
 COPY web ./web
 COPY tests ./tests
 
-RUN useradd --create-home samjhao
+RUN useradd --create-home samjhao && mkdir -p /srv/data && chown samjhao /srv/data
 USER samjhao
 
 EXPOSE 8000
 
 # One worker on purpose: sessions and the rate limit live in this process's memory.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Railway passes the port in PORT; elsewhere it is 8000.
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

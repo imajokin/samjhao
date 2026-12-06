@@ -741,3 +741,322 @@ body {
 #home .prompt-en { display: none; }
 #home .language { margin: 2px 0 8px; }
 #home .prompt-hi { margin-bottom: 10px; }
+
+/* =====================================================================
+   The Aurora Ice look (Shubham's pick): Aurora's ribbon ring, outline
+   chips and glowing round mic, in Ice's light blues. Raleway for Latin
+   letters, Hind for Devanagari. Everything above still sets the layout;
+   this part sets colours, type and shapes.
+   ===================================================================== */
+
+:root {
+  --bg: #eef4ff;
+  --ink: #1f2d4d;
+  --muted: #56658a;
+  --brand: #2f5fcf;          /* text and outlines: dark enough to read */
+  --accent: #4f7fe8;         /* the Ice blue */
+  --sky: #2f8ad8;            /* Samjhao speaking */
+  --brand-ink: #ffffff;
+  --surface: rgba(255, 255, 255, 0.74);
+  --line: rgba(79, 127, 232, 0.16);
+  --line-strong: rgba(79, 127, 232, 0.32);
+  --off: #c3cfe8;
+  --good: #1fa971;
+  --warn: #d9780f;
+  --skip: #8e9cbc;
+}
+
+html { background: #e8f0ff; }
+
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: "Raleway", "Hind", system-ui, -apple-system, "Segoe UI", "Noto Sans",
+    "Noto Sans Devanagari", "Noto Sans Gurmukhi", "Noto Sans Telugu", "Noto Sans Kannada", sans-serif;
+  font-weight: 500;
+  background:
+    radial-gradient(120% 55% at 0% 0%, rgba(79, 127, 232, 0.16), transparent 55%),
+    radial-gradient(100% 50% at 100% 100%, rgba(110, 175, 255, 0.2), transparent 60%),
+    linear-gradient(180deg, #f4f8ff 0%, #e2ecff 100%);
+  background-attachment: fixed;
+}
+
+button, select, textarea, input { font-family: inherit; }
+
+/* Brand: a small speech-bubble mark before the name. */
+.brand h1 {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand h1::before {
+  content: "";
+  width: 0.78em;
+  height: 0.78em;
+  background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3C7 3 3 6.8 3 11.4c0 2.4 1.1 4.6 2.8 6.1L4.8 21l3.9-1.4c1 .3 2.1.5 3.3.5 5 0 9-3.8 9-8.5S17 3 12 3z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3C7 3 3 6.8 3 11.4c0 2.4 1.1 4.6 2.8 6.1L4.8 21l3.9-1.4c1 .3 2.1.5 3.3.5 5 0 9-3.8 9-8.5S17 3 12 3z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Glass cards instead of thick outlines. */
+.pitch, .heard, .points li, .recap, .feedback, .notice {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 10px 26px -20px rgba(47, 95, 207, 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.notice { border-color: rgba(217, 120, 15, 0.45); }
+.pitch-hi { color: var(--ink); font-weight: 700; }
+.pitch-plan { border-top: 1px solid var(--line); }
+.steps strong { font-weight: 700; }
+
+/* Language switch and class chips: outline pills. */
+.language select {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-weight: 600;
+}
+
+.classes, #home .classes { border: 0; padding-left: 0; padding-right: 0; }
+.classes legend { color: var(--ink); font-weight: 700; }
+.classes span, #home .classes span {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: #31406a;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.classes input:checked + span {
+  background: rgba(79, 127, 232, 0.16);
+  border: 1.5px solid var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+.classes input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.classes.needed { background: rgba(214, 69, 69, 0.07); border-radius: 18px; }
+.classes.needed legend { color: #c0392b; }
+
+.chip {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: #31406a;
+  font-weight: 600;
+}
+.chip:disabled { border-color: var(--line); color: var(--off); }
+
+/* The mic: a round blue button with a soft glow. */
+.mic {
+  background: radial-gradient(circle at 50% 35%, #9dbcff, #4f7fe8 78%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 0 6px rgba(79, 127, 232, 0.08), 0 0 28px rgba(79, 127, 232, 0.35);
+  transition: transform 0.14s ease, box-shadow 0.12s linear;
+}
+.mic:active { transform: scale(0.94); }
+.mic:disabled { background: var(--off); border-color: transparent; box-shadow: none; }
+
+/* While recording: deeper blue, a halo that follows the voice, and a stop
+   square instead of the mic, so it is clear a tap sends the answer. */
+.mic.recording {
+  background: radial-gradient(circle at 50% 35%, #6f9bff, #3366d6 78%);
+  animation: none;
+  box-shadow: 0 0 0 calc(6px + var(--lvl, 0) * 14px) rgba(79, 127, 232, 0.14),
+    0 0 calc(26px + var(--lvl, 0) * 26px) rgba(79, 127, 232, 0.5);
+}
+.mic.recording svg { display: none; }
+.mic.recording::after {
+  content: "";
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: #ffffff;
+}
+
+/* The home mic sits inside a small ring. */
+.mic-stage {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  display: grid;
+  place-items: center;
+  margin: -14px 0 -18px;
+}
+.mic-stage .mic { position: relative; z-index: 1; }
+
+canvas.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mic-label { color: var(--muted); font-weight: 600; }
+
+/* The talk screen: Samjhao's words inside the ribbon ring. */
+.ring-stage {
+  position: relative;
+  width: calc(100% + 24px);
+  margin: 6px -12px 4px;
+  padding: 76px 50px 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 260px;
+  justify-content: center;
+}
+.ring-stage > :not(canvas) { position: relative; z-index: 1; }
+
+.speaker {
+  margin: 0 0 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sky);
+}
+.speaker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.speaker.live .speaker-dot { animation: dot 1s ease-in-out infinite; }
+.ring-stage.you .speaker { color: var(--accent); }
+@keyframes dot { 50% { transform: scale(1.6); opacity: 0.6; } }
+
+.ring-stage .tutor-text {
+  margin: 0;
+  font-size: 1.22rem;
+  font-weight: 700;
+  line-height: 1.42;
+  color: var(--ink);
+  min-height: 0;
+  max-width: 30ch;
+}
+.ring-stage.you .tutor-text { color: #42527a; }
+
+.timer {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.thinking {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.question-label {
+  background: rgba(79, 127, 232, 0.12);
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.heard-label { color: var(--muted); font-weight: 600; }
+
+/* Buttons: pills. */
+.send {
+  background: var(--accent);
+  border-radius: 14px;
+  font-weight: 700;
+  box-shadow: 0 10px 22px -14px rgba(79, 127, 232, 0.9);
+}
+.send:disabled { background: var(--off); box-shadow: none; cursor: not-allowed; }
+
+.give-up, .jump, .rerecord {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--brand);
+  font-weight: 600;
+}
+.give-up { color: var(--ink); }
+
+.cancel {
+  background: var(--surface);
+  border: 1px solid rgba(214, 69, 69, 0.5);
+  color: #c0392b;
+}
+
+.link-button { color: var(--brand); font-weight: 600; }
+
+.typed textarea, .typed input[type="text"], .feedback textarea {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  color: var(--ink);
+}
+.typed textarea:focus, .feedback textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Summary. */
+.recap h2, .points-title { color: var(--ink); font-weight: 700; }
+.mark.green { background: var(--good); }
+.mark.amber { background: var(--warn); }
+.mark.skipped { background: var(--skip); }
+.diagram img { border: 1px solid var(--line); border-radius: 14px; }
+.video-soon { border-top: 1px solid var(--line); }
+
+/* The feedback box. */
+.feedback {
+  width: 100%;
+  padding: 16px;
+  margin: 4px 0 16px;
+  text-align: left;
+}
+.feedback h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--ink); }
+.stars { display: flex; gap: 8px; justify-content: space-between; }
+.stars button {
+  flex: 1;
+  height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.85);
+  color: #31406a;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.stars button[aria-checked="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.stars-scale {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 2px 12px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.feedback textarea { width: 100%; padding: 12px; font: inherit; resize: vertical; }
+.feedback-note { margin: 8px 0 0; font-size: 0.8rem; color: var(--muted); }
+.feedback-done { margin: 0; font-weight: 700; color: var(--good); }
+
+/* The ring around the words reaches past the stage's edges, so it hugs
+   the block of text without crossing it. */
+.ring-stage canvas.ring { inset: -6px -10px; width: calc(100% + 20px); height: calc(100% + 12px); }
+
+.legend { line-height: 1.6; }
+.legend .mark { margin: 6px 4px 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .speaker.live .speaker-dot { animation: none; }
+}

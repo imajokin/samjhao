@@ -66,7 +66,71 @@ function show(screenId) {
     byId(id).hidden = id !== screenId;
   }
   window.scrollTo(0, 0);
+  Ring.wake(); // a ring that just came on screen starts moving
 }
+
+// ----- The ribbon ring: who is talking -----
+
+// "student" while recording, "tutor" while Samjhao's voice plays, "think"
+// while Samjhao works, "idle" otherwise.
+const Talking = {
+  playing: false,
+  timer: null,
+  startedAt: 0,
+
+  update() {
+    let who = "idle";
+    if (Recorder.active) who = "student";
+    else if (this.playing) who = "tutor";
+    else if (state.busy) who = "think";
+    Ring.set(who);
+    const you = who === "student";
+    if (!you) document.documentElement.style.setProperty("--lvl", "0");
+    byId("talk-stage").classList.toggle("you", you);
+    byId("speaker-name").textContent = you ? Lang.t("speaker_you") : "Samjhao";
+    byId("speaker").classList.toggle("live", who === "student" || who === "tutor");
+    this.clock(you);
+  },
+
+  // A running clock while the learner talks, as in the mockup.
+  clock(on) {
+    const timer = byId("timer");
+    if (on && !this.timer) {
+      this.startedAt = Date.now();
+      const tick = () => {
+        const seconds = Math.floor((Date.now() - this.startedAt) / 1000);
+        timer.textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+      };
+      tick();
+      this.timer = setInterval(tick, 500);
+    } else if (!on && this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+    timer.hidden = !on;
+  },
+};
+
+// Samjhao's voice turns the ring sky blue for as long as it plays.
+const playAloud = Player.play.bind(Player);
+const stopAloud = Player.stop.bind(Player);
+Player.play = async (blob) => {
+  Talking.playing = true;
+  Talking.update();
+  try {
+    return await playAloud(blob);
+  } finally {
+    Talking.playing = false;
+    Talking.update();
+  }
+};
+Player.stop = () => {
+  stopAloud();
+  if (Talking.playing) {
+    Talking.playing = false;
+    Talking.update();
+  }
+};
 
 // The language Samjhao should reply in when the learner picked an app language.
 // Hindi speakers mix in English, so Hindi means "Hindi mixed with English".
@@ -216,6 +280,7 @@ function setMic(mode) {
     button.classList.toggle("recording", mode === "recording");
     button.disabled = mode === "busy" || !state.voiceOn;
   }
+  Talking.update();
   // The cancel button is there only while recording.
   byId("cancel-home").hidden = mode !== "recording";
   byId("cancel-talk").hidden = mode !== "recording";
@@ -235,6 +300,10 @@ function listen() {
     const pieces = [];
     Recorder.start({
       onPiece: (blob) => pieces.push(Api.transcribe(blob)),
+      onLevel: (value) => {
+        Ring.setLevel(value);
+        document.documentElement.style.setProperty("--lvl", value.toFixed(2));
+      },
       onQuiet: (secondsLeft) => {
         // A pause is fine. Show how long before the recording is sent.
         if (!Recorder.active) return;
@@ -371,6 +440,7 @@ function guessLanguage(text) {
 // the plain "thinking".
 function setBusy(busy, key) {
   state.busy = busy;
+  Talking.update();
   byId("thinking").hidden = !busy;
   byId("tutor-text").classList.toggle("waiting", busy);
   if (busy) {
@@ -554,6 +624,7 @@ function showSummary(data) {
     list.appendChild(item);
   }
   byId("new-topic").textContent = phrase("new_topic_button", "नया topic");
+  Feedback.reset();
   show("summary");
   window.scrollTo(0, 0);
   finishAloud(data.text, state.sessionId);
@@ -639,6 +710,45 @@ async function loadRecap(sessionId) {
   return recap;
 }
 
+// ----- Feedback from friends testing Samjhao -----
+
+const Feedback = {
+  rating: 0,
+
+  reset() {
+    this.rating = 0;
+    for (const star of document.querySelectorAll("#stars button")) {
+      star.setAttribute("aria-checked", "false");
+    }
+    byId("feedback-comment").value = "";
+    byId("feedback-comment").placeholder = Lang.t("feedback_placeholder");
+    byId("feedback-send").disabled = true;
+    byId("feedback-done").hidden = true;
+    for (const id of ["stars", "feedback-comment", "feedback-send"]) byId(id).hidden = false;
+  },
+
+  pick(rating) {
+    this.rating = rating;
+    for (const star of document.querySelectorAll("#stars button")) {
+      star.setAttribute("aria-checked", String(Number(star.dataset.rating) <= rating));
+    }
+    byId("feedback-send").disabled = false;
+  },
+
+  async send() {
+    if (!this.rating) return;
+    const button = byId("feedback-send");
+    button.disabled = true;
+    const reply = await Api.feedback(this.rating, byId("feedback-comment").value.trim(), Lang.current);
+    if (!reply.ok) {
+      button.disabled = false;
+      return;
+    }
+    for (const id of ["stars", "feedback-comment", "feedback-send"]) byId(id).hidden = true;
+    byId("feedback-done").hidden = false;
+  },
+};
+
 function backHome() {
   state.run += 1; // replies still on their way are now ignored
   Player.stop();
@@ -681,6 +791,12 @@ byId("class-picker").addEventListener("change", () => {
 byId("home-type-link").addEventListener("click", () => showTextBox(false));
 byId("talk-type-link").addEventListener("click", () => showTextBox(false));
 byId("new-topic").addEventListener("click", backHome);
+for (const star of document.querySelectorAll("#stars button")) {
+  star.addEventListener("click", () => Feedback.pick(Number(star.dataset.rating)));
+}
+byId("feedback-send").addEventListener("click", () => Feedback.send());
+Ring.attach(byId("home-ring"), { shape: 2 });
+Ring.attach(byId("talk-ring"), { shape: 4, swell: 0.4 });
 byId("start-over").addEventListener("click", backHome);
 
 Lang.load();

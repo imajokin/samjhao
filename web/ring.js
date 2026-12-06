@@ -1,20 +1,44 @@
-// The ribbon ring: the Aurora look in the Ice colours (Shubham's pick).
+// The ribbon ring of the Aurora look.
 //
-// Many thin closed lines that move with the voice. Deep blue while the
-// learner talks (it swells with their real mic level), sky blue while
-// Samjhao talks (it spins the other way), and a soft grey-blue that turns
-// faster while Samjhao is thinking. One animation loop draws every ring on
+// Many thin closed lines that move with the voice. In the original Aurora
+// colours (Shubham's pick, 6 Dec 2026): neon green while the learner talks
+// (it swells with their real mic level), mint while Samjhao talks (it spins
+// the other way), and a dim green that turns faster while Samjhao thinks.
+// <html data-look="aurora-ice"> gives the light-blue version instead. One animation loop draws every ring on
 // screen; it stops while no ring is visible or the tab is hidden.
 
 const Ring = (() => {
-  // Three colour stops for each state, from the Aurora Ice mockup.
-  const COLOURS = {
-    student: [[141, 178, 255], [79, 127, 232], [52, 96, 214]],
-    tutor: [[160, 220, 255], [80, 168, 242], [110, 150, 240]],
-    idle: [[160, 192, 252], [96, 142, 236], [128, 166, 242]],
-    think: [[196, 208, 234], [150, 170, 215], [172, 188, 224]],
+  // Three colour stops for each state, from the mockups.
+  const LOOKS = {
+    aurora: {
+      // Glowing lines on a dark background: colours add up where lines cross.
+      blend: "lighter",
+      alpha: 0.34,
+      glowAlpha: 0.14,
+      colours: {
+        student: [[53, 226, 127], [53, 226, 127], [53, 226, 127]],
+        tutor: [[127, 243, 216], [127, 243, 216], [127, 243, 216]],
+        idle: [[53, 226, 127], [53, 226, 127], [53, 226, 127]],
+        think: [[40, 150, 95], [40, 150, 95], [40, 150, 95]],
+      },
+      glow: { student: [53, 226, 127], tutor: [127, 243, 216], idle: [53, 226, 127], think: [40, 150, 95] },
+    },
+    "aurora-ice": {
+      blend: "source-over",
+      alpha: 0.42,
+      glowAlpha: 0.22,
+      colours: {
+        student: [[141, 178, 255], [79, 127, 232], [52, 96, 214]],
+        tutor: [[160, 220, 255], [80, 168, 242], [110, 150, 240]],
+        idle: [[160, 192, 252], [96, 142, 236], [128, 166, 242]],
+        think: [[196, 208, 234], [150, 170, 215], [172, 188, 224]],
+      },
+      glow: { student: [110, 155, 245], tutor: [110, 190, 255], idle: [110, 155, 245], think: [172, 188, 224] },
+    },
   };
-  const GLOW = { student: [110, 155, 245], tutor: [110, 190, 255], idle: [110, 155, 245], think: [172, 188, 224] };
+  const LOOK = LOOKS[document.documentElement.dataset.look] || LOOKS.aurora;
+  const COLOURS = LOOK.colours;
+  const GLOW = LOOK.glow;
   const LINES = 24;
   const POINTS = 96;
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -108,7 +132,7 @@ const Ring = (() => {
     ctx.translate(cx, cy);
     ctx.scale(1, b / a);
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, a * 1.15);
-    g.addColorStop(0, rgba(glow, 0.22 * (0.7 + 0.9 * level * speak)));
+    g.addColorStop(0, rgba(glow, LOOK.glowAlpha * (0.7 + 0.9 * level * speak)));
     g.addColorStop(1, rgba(glow, 0));
     ctx.fillStyle = g;
     ctx.fillRect(-a * 1.3, -a * 1.3, a * 2.6, a * 2.6);
@@ -130,10 +154,11 @@ const Ring = (() => {
     stroke.addColorStop(1, rgba(stops[2], 1));
     ctx.strokeStyle = stroke;
     ctx.lineWidth = 1;
+    ctx.globalCompositeOperation = LOOK.blend;
     const power = 2 / ring.shape;
     for (let j = 0; j < LINES; j++) {
       const jj = j / LINES;
-      ctx.globalAlpha = 0.42 * (0.5 + 0.5 * Math.sin(jj * Math.PI));
+      ctx.globalAlpha = LOOK.alpha * (0.5 + 0.5 * Math.sin(jj * Math.PI));
       ctx.beginPath();
       for (let p = 0; p <= POINTS; p++) {
         const th = (p / POINTS) * Math.PI * 2;
@@ -153,6 +178,7 @@ const Ring = (() => {
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
   }
 
   function frame(now) {

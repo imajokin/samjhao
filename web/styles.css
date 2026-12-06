@@ -743,52 +743,119 @@ body {
 #home .prompt-hi { margin-bottom: 10px; }
 
 /* =====================================================================
-   The Aurora Ice look (Shubham's pick): Aurora's ribbon ring, outline
-   chips and glowing round mic, in Ice's light blues. Raleway for Latin
-   letters, Hind for Devanagari. Everything above still sets the layout;
-   this part sets colours, type and shapes.
+   The look. Two token sets: "aurora" (the original Aurora: green-black,
+   neon green and mint; Shubham's pick, 6 Dec 2026) and "aurora-ice" (the
+   same shapes in Ice's light blues). <html data-look="..."> picks one.
+   Everything above still sets the layout; this part sets colours, type
+   and shapes, always through these tokens.
    ===================================================================== */
 
-:root {
-  --bg: #eef4ff;
+:root, :root[data-look="aurora-ice"] {
+  --page: #e8f0ff;
+  --bg-image:
+    radial-gradient(120% 55% at 0% 0%, rgba(79, 127, 232, 0.16), transparent 55%),
+    radial-gradient(100% 50% at 100% 100%, rgba(110, 175, 255, 0.2), transparent 60%),
+    linear-gradient(180deg, #f4f8ff 0%, #e2ecff 100%);
   --ink: #1f2d4d;
   --muted: #56658a;
-  --brand: #2f5fcf;          /* text and outlines: dark enough to read */
-  --accent: #4f7fe8;         /* the Ice blue */
-  --sky: #2f8ad8;            /* Samjhao speaking */
+  --brand: #2f5fcf;
+  --accent: #4f7fe8;
+  --glow-rgb: 79, 127, 232;
+  --sky: #2f8ad8;
+  --you: #4f7fe8;
   --brand-ink: #ffffff;
   --surface: rgba(255, 255, 255, 0.74);
+  --field: rgba(255, 255, 255, 0.85);
   --line: rgba(79, 127, 232, 0.16);
   --line-strong: rgba(79, 127, 232, 0.32);
+  --chip-ink: #31406a;
+  --chip-on-bg: rgba(79, 127, 232, 0.16);
+  --chip-on-line: #4f7fe8;
+  --chip-on-ink: #1f2d4d;
   --off: #c3cfe8;
+  --off-ink: #8e9cbc;
+  --mic-bg: radial-gradient(circle at 50% 35%, #9dbcff, #4f7fe8 78%);
+  --mic-bg-live: radial-gradient(circle at 50% 35%, #6f9bff, #3366d6 78%);
+  --mic-ink: #ffffff;
+  --mic-line: rgba(255, 255, 255, 0.75);
+  --stop-mark: #ffffff;
+  --btn-bg: #4f7fe8;
+  --btn-ink: #ffffff;
+  --you-text: #42527a;
+  --danger: #c0392b;
+  --danger-line: rgba(214, 69, 69, 0.5);
   --good: #1fa971;
   --warn: #d9780f;
   --skip: #8e9cbc;
+  --card-shadow: 0 10px 26px -20px rgba(47, 95, 207, 0.45);
+  color-scheme: light;
 }
 
-html { background: #e8f0ff; }
+:root[data-look="aurora"] {
+  --page: #0b1513;
+  --bg-image:
+    radial-gradient(120% 55% at 0% 0%, rgba(47, 224, 122, 0.16), transparent 55%),
+    radial-gradient(100% 50% at 100% 100%, rgba(47, 224, 122, 0.12), transparent 60%),
+    linear-gradient(180deg, #0b1513 0%, #0b1513 100%);
+  --ink: #f3faf6;
+  --muted: #93a9a1;
+  --brand: #35e27f;
+  --accent: #35e27f;
+  --glow-rgb: 53, 226, 127;
+  --sky: #7ff3d8;
+  --you: #35e27f;
+  --brand-ink: #06120c;
+  --surface: rgba(255, 255, 255, 0.05);
+  --field: rgba(255, 255, 255, 0.06);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --chip-ink: #d8e8e1;
+  --chip-on-bg: rgba(53, 226, 127, 0.12);
+  --chip-on-line: rgba(53, 226, 127, 0.6);
+  --chip-on-ink: #ffffff;
+  --off: rgba(255, 255, 255, 0.1);
+  --off-ink: #6f877f;
+  --mic-bg: radial-gradient(circle at 50% 35%, #2f7a4f, #12291e 75%);
+  --mic-bg-live: radial-gradient(circle at 50% 35%, #3a9a62, #16402a 75%);
+  --mic-ink: #b9ffd6;
+  --mic-line: rgba(53, 226, 127, 0.55);
+  --stop-mark: #b9ffd6;
+  --btn-bg: #35e27f;
+  --btn-ink: #06120c;
+  --you-text: #c9dcd4;
+  --danger: #ff8a8a;
+  --danger-line: rgba(255, 90, 90, 0.55);
+  --good: #35e27f;
+  --warn: #f5c451;
+  --skip: #7d958d;
+  --card-shadow: none;
+  color-scheme: dark;
+}
+
+html { background: var(--page); }
 
 body {
   min-height: 100vh;
   color: var(--ink);
-  font-family: "Raleway", "Hind", system-ui, -apple-system, "Segoe UI", "Noto Sans",
-    "Noto Sans Devanagari", "Noto Sans Gurmukhi", "Noto Sans Telugu", "Noto Sans Kannada", sans-serif;
+  /* Mukta for Hindi and English (Shubham's pick, 6 Dec 2026); Noto for the other three scripts. */
+  font-family: "Mukta", "Noto Sans Gurmukhi", "Noto Sans Telugu", "Noto Sans Kannada", system-ui,
+    -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif;
   font-weight: 500;
-  background:
-    radial-gradient(120% 55% at 0% 0%, rgba(79, 127, 232, 0.16), transparent 55%),
-    radial-gradient(100% 50% at 100% 100%, rgba(110, 175, 255, 0.2), transparent 60%),
-    linear-gradient(180deg, #f4f8ff 0%, #e2ecff 100%);
+  background: var(--bg-image);
+  background-color: var(--page);
   background-attachment: fixed;
 }
 
 button, select, textarea, input { font-family: inherit; }
+input[type="radio"] { accent-color: var(--accent); }
 
 /* Brand: a small speech-bubble mark before the name. */
 .brand h1 {
   color: var(--ink);
   font-weight: 700;
   letter-spacing: -0.02em;
-  display: inline-flex;
+  display: flex;
+  justify-content: center;
   align-items: center;
   gap: 8px;
 }
@@ -806,16 +873,19 @@ button, select, textarea, input { font-family: inherit; }
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 18px;
-  box-shadow: 0 10px 26px -20px rgba(47, 95, 207, 0.45);
+  box-shadow: var(--card-shadow);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
+  color: var(--ink);
 }
 .notice { border-color: rgba(217, 120, 15, 0.45); }
 .pitch-hi { color: var(--ink); font-weight: 700; }
 .pitch-plan { border-top: 1px solid var(--line); }
 .steps strong { font-weight: 700; }
+.pitch-en, .pitch-plan-en, .steps span, .tagline, .privacy, .examples-title, .legend, .typed label { color: var(--muted); }
 
 /* Language switch and class chips: outline pills. */
+.language { color: var(--muted); }
 .language select {
   color: var(--ink);
   background: var(--surface);
@@ -824,52 +894,54 @@ button, select, textarea, input { font-family: inherit; }
   padding: 5px 12px;
   font-weight: 600;
 }
+.language select option { color: #1f2d4d; }
 
-.classes, #home .classes { border: 0; padding-left: 0; padding-right: 0; }
+.classes, #home .classes { border: 0; padding-left: 0; padding-right: 0; background: transparent; }
 .classes legend { color: var(--ink); font-weight: 700; }
 .classes span, #home .classes span {
   background: var(--surface);
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  color: #31406a;
+  color: var(--chip-ink);
   font-weight: 600;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 .classes input:checked + span {
-  background: rgba(79, 127, 232, 0.16);
-  border: 1.5px solid var(--accent);
-  color: var(--ink);
+  background: var(--chip-on-bg);
+  border: 1.5px solid var(--chip-on-line);
+  color: var(--chip-on-ink);
   font-weight: 700;
 }
 .classes input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-.classes.needed { background: rgba(214, 69, 69, 0.07); border-radius: 18px; }
-.classes.needed legend { color: #c0392b; }
+.classes.needed { background: rgba(214, 69, 69, 0.08); border-radius: 18px; }
+.classes.needed legend { color: var(--danger); }
 
 .chip {
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  color: #31406a;
+  color: var(--chip-ink);
   font-weight: 600;
 }
-.chip:disabled { border-color: var(--line); color: var(--off); }
+.chip:disabled { border-color: var(--line); color: var(--off-ink); }
 
-/* The mic: a round blue button with a soft glow. */
+/* The mic: a round button with a soft glow. */
 .mic {
-  background: radial-gradient(circle at 50% 35%, #9dbcff, #4f7fe8 78%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 0 0 0 6px rgba(79, 127, 232, 0.08), 0 0 28px rgba(79, 127, 232, 0.35);
+  background: var(--mic-bg);
+  color: var(--mic-ink);
+  border: 1px solid var(--mic-line);
+  box-shadow: 0 0 0 6px rgba(var(--glow-rgb), 0.08), 0 0 28px rgba(var(--glow-rgb), 0.32);
   transition: transform 0.14s ease, box-shadow 0.12s linear;
 }
 .mic:active { transform: scale(0.94); }
-.mic:disabled { background: var(--off); border-color: transparent; box-shadow: none; }
+.mic:disabled { background: var(--off); color: var(--off-ink); border-color: transparent; box-shadow: none; }
 
-/* While recording: deeper blue, a halo that follows the voice, and a stop
-   square instead of the mic, so it is clear a tap sends the answer. */
+/* While recording: a halo that follows the voice, and a stop square
+   instead of the mic, so it is clear a tap sends the answer. */
 .mic.recording {
-  background: radial-gradient(circle at 50% 35%, #6f9bff, #3366d6 78%);
+  background: var(--mic-bg-live);
   animation: none;
-  box-shadow: 0 0 0 calc(6px + var(--lvl, 0) * 14px) rgba(79, 127, 232, 0.14),
-    0 0 calc(26px + var(--lvl, 0) * 26px) rgba(79, 127, 232, 0.5);
+  box-shadow: 0 0 0 calc(6px + var(--lvl, 0) * 14px) rgba(var(--glow-rgb), 0.14),
+    0 0 calc(26px + var(--lvl, 0) * 26px) rgba(var(--glow-rgb), 0.5);
 }
 .mic.recording svg { display: none; }
 .mic.recording::after {
@@ -877,7 +949,7 @@ button, select, textarea, input { font-family: inherit; }
   width: 26px;
   height: 26px;
   border-radius: 7px;
-  background: #ffffff;
+  background: var(--stop-mark);
 }
 
 /* The home mic sits inside a small ring. */
@@ -914,6 +986,8 @@ canvas.ring {
   justify-content: center;
 }
 .ring-stage > :not(canvas) { position: relative; z-index: 1; }
+/* The ring reaches past the stage's edges, so it hugs the words without crossing them. */
+.ring-stage canvas.ring { inset: -6px -10px; width: calc(100% + 20px); height: calc(100% + 12px); }
 
 .speaker {
   margin: 0 0 6px;
@@ -926,26 +1000,21 @@ canvas.ring {
   text-transform: uppercase;
   color: var(--sky);
 }
-.speaker-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
+.speaker-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .speaker.live .speaker-dot { animation: dot 1s ease-in-out infinite; }
-.ring-stage.you .speaker { color: var(--accent); }
+.ring-stage.you .speaker { color: var(--you); }
 @keyframes dot { 50% { transform: scale(1.6); opacity: 0.6; } }
 
+.tutor-text { color: var(--ink); }
 .ring-stage .tutor-text {
   margin: 0;
   font-size: 1.22rem;
   font-weight: 700;
   line-height: 1.42;
-  color: var(--ink);
   min-height: 0;
   max-width: 30ch;
 }
-.ring-stage.you .tutor-text { color: #42527a; }
+.ring-stage.you .tutor-text { color: var(--you-text); }
 
 .timer {
   margin: 10px 0 0;
@@ -965,21 +1034,23 @@ canvas.ring {
 }
 
 .question-label {
-  background: rgba(79, 127, 232, 0.12);
+  background: var(--chip-on-bg);
   color: var(--brand);
   font-weight: 700;
 }
 
 .heard-label { color: var(--muted); font-weight: 600; }
+.heard-text { color: var(--ink); }
 
 /* Buttons: pills. */
-.send {
-  background: var(--accent);
+.send, .button-link {
+  background: var(--btn-bg);
+  color: var(--btn-ink);
   border-radius: 14px;
   font-weight: 700;
-  box-shadow: 0 10px 22px -14px rgba(79, 127, 232, 0.9);
+  box-shadow: 0 10px 22px -14px rgba(var(--glow-rgb), 0.9);
 }
-.send:disabled { background: var(--off); box-shadow: none; cursor: not-allowed; }
+.send:disabled { background: var(--off); color: var(--off-ink); box-shadow: none; cursor: not-allowed; }
 
 .give-up, .jump, .rerecord {
   background: var(--surface);
@@ -991,35 +1062,37 @@ canvas.ring {
 
 .cancel {
   background: var(--surface);
-  border: 1px solid rgba(214, 69, 69, 0.5);
-  color: #c0392b;
+  border: 1px solid var(--danger-line);
+  color: var(--danger);
 }
 
 .link-button { color: var(--brand); font-weight: 600; }
 
 .typed textarea, .typed input[type="text"], .feedback textarea {
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--field);
   border: 1px solid var(--line-strong);
   border-radius: 14px;
   color: var(--ink);
 }
+.typed textarea::placeholder, .feedback textarea::placeholder { color: var(--off-ink); }
 .typed textarea:focus, .feedback textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* Summary. */
 .recap h2, .points-title { color: var(--ink); font-weight: 700; }
+.recap-text { color: var(--ink); }
+.diagram figcaption, .diagram-note, .video-soon { color: var(--muted); }
+.mark { color: #ffffff; }
 .mark.green { background: var(--good); }
 .mark.amber { background: var(--warn); }
 .mark.skipped { background: var(--skip); }
-.diagram img { border: 1px solid var(--line); border-radius: 14px; }
+:root[data-look="aurora"] .mark.green, :root[data-look="aurora"] .mark.amber { color: #06120c; }
+.diagram img { border: 1px solid var(--line); border-radius: 14px; background: #ffffff; }
 .video-soon { border-top: 1px solid var(--line); }
+.legend { line-height: 1.6; }
+.legend .mark { margin: 6px 4px 0 0; }
 
 /* The feedback box. */
-.feedback {
-  width: 100%;
-  padding: 16px;
-  margin: 4px 0 16px;
-  text-align: left;
-}
+.feedback { width: 100%; padding: 16px; margin: 4px 0 16px; text-align: left; }
 .feedback h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--ink); }
 .stars { display: flex; gap: 8px; justify-content: space-between; }
 .stars button {
@@ -1027,35 +1100,18 @@ canvas.ring {
   height: 48px;
   border-radius: 14px;
   border: 1px solid var(--line-strong);
-  background: rgba(255, 255, 255, 0.85);
-  color: #31406a;
+  background: var(--field);
+  color: var(--chip-ink);
   font: inherit;
   font-size: 1.15rem;
   font-weight: 700;
   cursor: pointer;
 }
-.stars button[aria-checked="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff;
-}
-.stars-scale {
-  display: flex;
-  justify-content: space-between;
-  margin: 6px 2px 12px;
-  font-size: 0.8rem;
-  color: var(--muted);
-}
+.stars button[aria-checked="true"] { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-ink); }
+.stars-scale { display: flex; justify-content: space-between; margin: 6px 2px 12px; font-size: 0.8rem; color: var(--muted); }
 .feedback textarea { width: 100%; padding: 12px; font: inherit; resize: vertical; }
 .feedback-note { margin: 8px 0 0; font-size: 0.8rem; color: var(--muted); }
 .feedback-done { margin: 0; font-weight: 700; color: var(--good); }
-
-/* The ring around the words reaches past the stage's edges, so it hugs
-   the block of text without crossing it. */
-.ring-stage canvas.ring { inset: -6px -10px; width: calc(100% + 20px); height: calc(100% + 12px); }
-
-.legend { line-height: 1.6; }
-.legend .mark { margin: 6px 4px 0 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .speaker.live .speaker-dot { animation: none; }

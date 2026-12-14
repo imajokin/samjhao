@@ -305,11 +305,13 @@ STRINGS = {
         "kannada": "ಕೇಳು",
     },
     "not_heard": {
-        "hindi": "आवाज़ साफ़ नहीं आई। Phone पास लाकर फिर से बोलो।",
-        "english": "I could not hear clearly. Bring the phone closer and say it again.",
-        "punjabi": "ਆਵਾਜ਼ ਸਾਫ਼ ਨਹੀਂ ਆਈ। Phone ਨੇੜੇ ਲਿਆ ਕੇ ਫਿਰ ਬੋਲੋ।",
-        "telugu": "మాట స్పష్టంగా వినిపించలేదు. Phone దగ్గరగా పెట్టి మళ్ళీ చెప్పు.",
-        "kannada": "ಧ್ವನಿ ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. Phone ಹತ್ತಿರ ಹಿಡಿದು ಮತ್ತೆ ಹೇಳು.",
+        # Polite, and never blaming the learner (6 Dec 2026: the old line,
+        # "bring the phone closer and say it again", sounded rude).
+        "hindi": "Sorry, मैं ठीक से सुन नहीं पाया। एक बार फिर बोलोगे?",
+        "english": "Sorry, I couldn't quite hear that. Could you say it once more?",
+        "punjabi": "Sorry, ਮੈਂ ਠੀਕ ਤਰ੍ਹਾਂ ਸੁਣ ਨਹੀਂ ਸਕਿਆ। ਇੱਕ ਵਾਰ ਫਿਰ ਬੋਲੋਗੇ?",
+        "telugu": "Sorry, నాకు సరిగ్గా వినిపించలేదు. ఇంకోసారి చెప్తావా?",
+        "kannada": "Sorry, ನನಗೆ ಸರಿಯಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ಇನ್ನೊಮ್ಮೆ ಹೇಳ್ತೀಯಾ?",
     },
     "rerecord_button": {
         "hindi": "गलत सुना? फिर से बोलो",

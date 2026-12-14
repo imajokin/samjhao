@@ -39,6 +39,7 @@ const TEXT = {
   slowDown: "थोड़ा रुको, फिर कोशिश करो। / Please wait a moment and try again.",
   partHeard: "तुम्हारी बात का कुछ हिस्सा सुनाई नहीं दिया। जो सुना वह नीचे लिखा है: उसे ठीक करके भेजो, या mic दबाकर फिर से बोलो। / Part of what you said was not heard. What was heard is in the box below: correct it and send, or tap the mic and say it again.",
   speechFailed: "आवाज़ अभी काम नहीं कर रही। Type करके बताओ। / Speech is not working right now. Please type instead.",
+  silentMic: "Phone का mic कोई आवाज़ नहीं भेज रहा। Keyboard बंद करो या page reload करो, फिर mic दबाओ। / Your phone's mic isn't sending any sound. Close the keyboard or reload the page, then tap the mic again.",
   micBlocked: "Mic की अनुमति नहीं मिली। Address bar के ताले (lock) पर tap करके Microphone को Allow करो, या नीचे type करो। / The mic is blocked. Tap the lock icon in the address bar and allow the microphone, or type below.",
 };
 
@@ -271,6 +272,16 @@ function showTextBox(only) {
   if (only) byId("talk-mic-area").hidden = true;
 }
 
+// Hides the text boxes again (and the keyboard) when the learner taps the
+// mic, unless the mic is the only thing that is off (then they stay).
+function closeTextBox() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if (!state.voiceOn) return;
+  for (const id of ["home-form", "talk-form"]) byId(id).hidden = true;
+  byId("home-type-link").hidden = false;
+  byId("talk-type-link").hidden = false;
+}
+
 // ----- Listening -----
 
 function setMic(mode) {
@@ -320,6 +331,11 @@ function listen() {
           resolve({ cancelled: true });
           return;
         }
+        if (reason === "silent_mic") {
+          // The mic opened but sent no sound. Nothing was sent anywhere.
+          resolve({ silentMic: true });
+          return;
+        }
         setMic("busy");
         const writing = phrase("thinking_writing", "तुम्हारी बात लिख रहा हूँ…");
         byId("mic-label").textContent = writing;
@@ -356,6 +372,9 @@ async function micTapped(where, redo) {
   }
   if (state.busy) return;
   Player.stop();
+  // Speaking now, not typing: close the typing box and the keyboard first.
+  // On an iPhone an open keyboard can leave the mic sending no sound.
+  closeTextBox();
   state.where = where;
   state.micStarting = true;
 
@@ -373,6 +392,10 @@ async function micTapped(where, redo) {
   }
   setMic("idle");
   if (heard.cancelled) return;
+  if (heard.silentMic) {
+    sayLocally(TEXT.silentMic, where);
+    return;
+  }
 
   if (heard.failed) {
     // Part or all of the recording could not be turned into text. Never judge
@@ -389,7 +412,7 @@ async function micTapped(where, redo) {
   }
   if (where === "home") {
     if (!heard.text) {
-      sayLocally(phrase("not_heard", "आवाज़ साफ़ नहीं आई। फिर से बोलो।"), where, true);
+      sayLocally(phrase("not_heard", "Sorry, मैं ठीक से सुन नहीं पाया। एक बार फिर बोलोगे?"), where, true);
       return;
     }
     beginTopic(heard.text, heard.languageCode, true);

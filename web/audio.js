@@ -43,18 +43,26 @@ const Recorder = {
     // browser is still switching the mic on.
     if (this.active || this._starting) return;
     this._starting = true;
-    this._options = { maxSeconds: 90, silenceSeconds: 5, ...options };
+    this._options = { maxSeconds: 90, silenceSeconds: 5, silentMicSeconds: 2, ...options };
+    // Make the sound meter now, while the tap is still happening. iPhones only
+    // let a page start sound work during a tap; made after the mic opens, the
+    // meter can stay paused and read nothing.
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    this._context = new AudioContextClass();
+    const waking = this._context.state === "suspended" ? this._context.resume().catch(() => {}) : null;
     try {
       this._stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
       });
+    } catch (error) {
+      this._context.close().catch(() => {});
+      this._context = null;
+      throw error;
     } finally {
       this._starting = false;
     }
     this.active = true;
-
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    this._context = new AudioContextClass();
+    if (waking) await waking;
     if (this._context.state === "suspended") {
       // Some phones start the sound meter paused.
       await this._context.resume().catch(() => {});
@@ -103,6 +111,15 @@ const Recorder = {
       state.noiseFloor = Math.max(NOISE_FLOOR_MIN, Math.min(state.noiseFloor, level));
     }
     if (level > 0) state.meterWorks = true;
+    // A running meter that reads exactly nothing, or a track the phone has
+    // muted, means the mic is open but sends no sound (an iPhone can do this,
+    // for example right after the keyboard was open). Stop early and send
+    // nothing, instead of recording silence and saying "I could not hear".
+    const track = this._stream.getAudioTracks()[0];
+    const meterRunning = this._context && this._context.state === "running";
+    const silentMic = (track && track.muted) || (meterRunning && !state.meterWorks);
+    // Only before any speech: once the learner has spoken, never drop it.
+    if (silentMic && !state.heardVoice && (now - state.startedAt) / 1000 >= options.silentMicSeconds) return this.stop("silent_mic");
     const speaking = level > Math.max(0.015, state.noiseFloor * 2.5);
     if (speaking) {
       state.lastVoiceAt = now;
@@ -144,8 +161,9 @@ const Recorder = {
     recorder.onstop = () => {
       this._state.rotating = false;
       const blob = new Blob(chunks, { type: recorder.mimeType || mimeType || "audio/webm" });
-      const cancelled = this._state.reason === "cancel";
-      if (blob.size && !cancelled && this._options.onPiece) this._options.onPiece(blob);
+      // A cancelled recording, or one from a silent mic, is never sent.
+      const dropped = this._state.reason === "cancel" || this._state.reason === "silent_mic";
+      if (blob.size && !dropped && this._options.onPiece) this._options.onPiece(blob);
       if (this.active) {
         this._startPiece();
       } else {
@@ -178,7 +196,8 @@ const Recorder = {
 
   _finish() {
     for (const track of this._stream.getTracks()) track.stop();
-    if (this._context) this._context.close();
+    if (this._context) this._context.close().catch(() => {});
+    this._context = null;
     const { reason, heardVoice, meterWorks } = this._state;
     // With a broken meter, let the transcript decide whether anything was said.
     if (this._options.onStop) this._options.onStop(reason, heardVoice || !meterWorks);
